@@ -3,653 +3,996 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة الجُمّل والأبراج والنقاط</title>
+  <title>حاسبة الجُمّل والحروف والأبراج</title>
   <style>
     :root {
-      --bg: #070709;
-      --surface: #111216;
-      --surface-2: #181a20;
-      --neon: #ff5500;
-      --neon-glow: rgba(255, 85, 0, 0.22);
-      --text: #f5f5f7;
-      --muted: #9ca3af;
-      --border: #262932;
-      --ok: #22c55e;
+      --bg: #0b0e14;
+      --card: #131823;
+      --card-2: #192030;
+      --text: #f3f5f8;
+      --muted: #9aa4b8;
+      --accent: #ff6a00;
+      --accent-2: #ff9447;
+      --border: rgba(255, 255, 255, 0.09);
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      background: var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #181f2e 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 48px;
+      padding: 20px 16px 60px;
+      line-height: 1.6;
     }
 
-    .wrap {
-      max-width: 860px;
-      margin: 0 auto;
+    .points-hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 999;
+      background: rgba(19, 24, 35, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 106, 0, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      max-width: 290px;
     }
 
-    .topbar {
+    .points-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--neon);
-    }
-
-    .brand small {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .points-pill {
-      background: var(--neon-glow);
-      border: 1px solid var(--neon);
-      color: #ff8547;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 700;
+    .points-badge {
+      font-weight: 800;
       font-size: 0.95rem;
+      color: var(--accent-2);
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .tasks-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn-task {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .ad-quick-btn {
+      background: var(--accent);
+      color: #0b0e14;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
-    .btn-task:hover {
-      border-color: var(--neon);
-      color: var(--neon);
+    .ad-quick-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status-bar {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
     }
 
-    .form-grid {
+    .page-shell {
+      max-width: 1280px;
+      margin: 56px auto 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+      grid-template-columns: 160px minmax(0, 1fr) 160px;
+      gap: 18px;
+      align-items: start;
     }
 
-    @media (max-width: 620px) {
-      .form-grid {
-        grid-template-columns: 1fr;
+    .side-ads {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .banner-slot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 14px auto;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .banner-slot iframe {
+      border: 0;
+      background: transparent;
+      display: block;
+    }
+
+    .desktop-only-banner { display: flex; }
+    .mobile-only-banner { display: none; }
+
+    @media (max-width: 1024px) {
+      .page-shell {
+        grid-template-columns: minmax(0, 1fr);
       }
+      .side-ads {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .desktop-only-banner { display: none; }
+      .mobile-only-banner { display: flex; }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #0b0e14;
+      border-color: transparent;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: var(--accent-2);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
     }
 
     label {
       display: block;
-      margin-bottom: 6px;
-      color: var(--muted);
       font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #d7dde8;
     }
 
-    input, select {
+    input[type="text"],
+    select {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 10px;
+      background: var(--card-2);
       border: 1px solid var(--border);
-      background: var(--surface-2);
       color: var(--text);
-      font-size: 0.98rem;
-      outline: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
     }
 
-    input:focus, select:focus {
-      border-color: var(--neon);
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
     }
 
-    .btn-main {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 11px;
-      background: var(--neon);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 700;
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .radio-pill input {
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
-    .btn-main:hover {
-      opacity: 0.92;
+    .btn {
+      background: var(--accent);
+      color: #0b0e14;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
     }
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .btn.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .actions-row {
+      display: flex;
       gap: 10px;
-      margin-bottom: 16px;
+      flex-wrap: wrap;
+      margin-top: 14px;
     }
 
-    @media (max-width: 620px) {
-      .metrics {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .metric {
-      background: var(--surface-2);
+    .result-box {
+      background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      text-align: center;
+      padding: 16px;
+      margin-top: 14px;
     }
 
-    .metric span {
-      display: block;
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin-bottom: 4px;
+    .details-grid {
+      display: grid;
+      gap: 8px;
+      font-size: 0.94rem;
     }
 
-    .metric strong {
-      font-size: 1.3rem;
-      color: var(--neon);
-    }
-
-    .zodiac-card {
-      background: var(--surface-2);
+    .details-item {
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 9px;
+      padding: 10px 12px;
     }
 
-    .zodiac-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .zodiac-symbol {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: var(--neon-glow);
-      border: 1px solid var(--neon);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      flex-shrink: 0;
-    }
-
-    .zodiac-head h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .zodiac-head small {
-      color: var(--neon);
-      font-weight: 600;
-    }
-
-    .zodiac-bio {
-      margin: 0 0 14px;
-      line-height: 1.9;
-      padding: 14px;
-      border-radius: 10px;
-      background: rgba(7, 7, 9, 0.55);
-      border-right: 3px solid var(--neon);
-      color: #f3f4f6;
-      font-size: 0.98rem;
-    }
-
-    .share-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .share-actions {
-      display: flex;
-      flex-wrap: wrap;
+    .bars {
+      margin-top: 10px;
+      display: grid;
       gap: 8px;
     }
 
-    .btn-share {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--neon);
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
+    .bar-row {
+      display: grid;
+      grid-template-columns: 75px 1fr 52px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
     }
 
-    .btn-share:hover {
-      background: var(--neon);
-      color: #fff;
+    .bar-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
     }
 
-    .notice {
-      margin-top: 12px;
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+
+    .toast {
+      margin-top: 10px;
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: none;
     }
 
-    .notice.ok {
+    .toast.ok {
       display: block;
       background: rgba(34, 197, 94, 0.14);
-      border: 1px solid var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.4);
       color: #86efac;
     }
 
-    .notice.err {
+    .toast.err {
       display: block;
-      background: rgba(255, 85, 0, 0.14);
-      border: 1px solid var(--neon);
-      color: #ffb38a;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
     }
 
-    .hidden {
-      display: none;
+    .muted-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand">
-        <h1>حاسبة الجُمّل والأبراج</h1>
-        <small>صفحة مستقلة — نظام نقاط موحّد ومهام</small>
-      </div>
-      <div class="points-pill">النقاط: <span id="pointsVal">25</span></div>
+
+  <aside class="points-hud" aria-live="polite">
+    <div class="points-top">
+      <div class="points-badge" id="pointsDisplay">النقاط: 0</div>
+      <button class="ad-quick-btn" id="watchAdBtn" type="button">+10 إعلان</button>
     </div>
+    <div class="status-bar" id="statusBar">جاري تحميل حالة النقاط...</div>
+  </aside>
 
-    <div class="card">
-      <div style="font-weight: 700; font-size: 0.95rem;">المهام وكسب النقاط</div>
-      <div class="tasks-bar">
-        <button class="btn-task" onclick="claimDailyReward()">مكافأة دخول يومي (+15)</button>
-        <button class="btn-task" onclick="inviteFriendReward()">دعوة صديق (+50)</button>
-        <button class="btn-task" onclick="watchDirectLinkReward()">إعلان Direct Link (+20)</button>
-      </div>
-      <div id="statusMsg" class="notice"></div>
-    </div>
+  <div class="page-shell">
+    <aside class="side-ads" aria-label="إعلانات جانبية">
+      <div class="banner-slot" data-ad-key="2c097ab44a64c6c0606b2fb1836488bd" data-ad-w="160" data-ad-h="600"></div>
+      <div class="banner-slot" data-ad-key="3dcfa0e5cf63449c449860c04792b50a" data-ad-w="160" data-ad-h="300"></div>
+    </aside>
 
-    <div class="card">
-      <div class="form-grid">
-        <div>
-          <label for="inputText">الاسم أو النص</label>
-          <input type="text" id="inputText" placeholder="أدخل الاسم أو الكلمة..." />
+    <main class="container">
+      <header>
+        <h1>حاسبة الجُمّل والحروف والأبراج</h1>
+        <p class="subtitle">حساب الجُمّل بالأبجدية، تحليل نسب طبائع الحروف، واستخراج الأبراج الفلكية والصينية والشهرية</p>
+        <div class="nav-links">
+          <a class="nav-btn primary" href="index.html">الحاسبة والأبراج</a>
+          <a class="nav-btn" id="wafqNavLink" href="wafq.html">مولّد الأوفاق</a>
         </div>
-        <div>
-          <label for="zodiacSystem">نوع البرج</label>
-          <select id="zodiacSystem">
-            <option value="western">البرج الفلكي</option>
-            <option value="chinese">البرج الصيني</option>
-            <option value="numerology">البرج الرقمي</option>
-          </select>
-        </div>
-      </div>
+      </header>
 
-      <div class="form-grid">
-        <div>
-          <label for="birthDate">تاريخ الميلاد (اختياري)</label>
-          <input type="date" id="birthDate" />
-        </div>
-        <div style="display: flex; align-items: flex-end;">
-          <button class="btn-main" onclick="runCalculation()">احسب واستخرج البرج (تكلفة: 5 نقاط)</button>
-        </div>
-      </div>
-    </div>
+      <div class="banner-slot desktop-only-banner" data-ad-key="43c6a2cdb89df92f1d10bf50c7cc3af0" data-ad-w="728" data-ad-h="90"></div>
+      <div class="banner-slot mobile-only-banner" data-ad-key="9cea9f341703cacbcc9254423d8e316f" data-ad-w="320" data-ad-h="50"></div>
 
-    <div id="outputCard" class="card hidden">
-      <div class="metrics">
-        <div class="metric">
-          <span>مجموع الجُمّل (أبجد هوز)</span>
-          <strong id="totalOut">0</strong>
+      <section class="card">
+        <div class="card-title">مركز النقاط والمكافآت</div>
+        <div class="actions-row">
+          <button class="btn secondary" id="dailyBonusBtn" type="button">مكافأة الدخول اليومي</button>
+          <button class="btn secondary" id="shareResultBtn" type="button">مشاركة النتيجة (+40 نقطة)</button>
+          <button class="btn secondary" id="copyInviteBtn" type="button">نسخ رابط دعوة صديق (+50 نقطة)</button>
         </div>
-        <div class="metric">
-          <span>التبسيط والرقم المميز</span>
-          <strong id="simpOut">0</strong>
-        </div>
-        <div class="metric">
-          <span>عدد الحروف</span>
-          <strong id="countOut">0</strong>
-        </div>
-      </div>
+        <div class="muted-note" id="dailyCycleInfo"></div>
+        <div class="toast" id="systemToast"></div>
+      </section>
 
-      <div class="zodiac-card">
-        <div class="zodiac-head">
-          <div class="zodiac-symbol" id="zIcon">♈</div>
+      <section class="card">
+        <div class="card-title">1. حساب الجُمّل ونسب طبائع الحروف</div>
+        <label for="abjadInput">أدخل النص أو الاسم أو العبارة (يتم احتساب الحروف فقط)</label>
+        <input type="text" id="abjadInput" placeholder="مثال: نور الحكمة" />
+        <div class="actions-row">
+          <button class="btn" id="calcAbjadBtn" type="button">تنفيذ الحساب (10 نقاط)</button>
+          <button class="btn secondary" id="openWafqFromSumBtn" type="button" disabled>توليد وفق بهذا المجموع</button>
+        </div>
+        <div id="abjadOutput"></div>
+      </section>
+
+      <div class="banner-slot" data-ad-key="d18f65e3e3e650c995bfae571ec658e4" data-ad-w="468" data-ad-h="60"></div>
+
+      <section class="card">
+        <div class="card-title">2. البرج الفلكي والصيني والشهري</div>
+        <div class="grid-3">
           <div>
-            <h2 id="zTitle">اسم البرج</h2>
-            <small id="zSub">التصنيف</small>
+            <label for="birthDaySelect">اليوم</label>
+            <select id="birthDaySelect"></select>
+          </div>
+          <div>
+            <label for="birthMonthSelect">الشهر</label>
+            <select id="birthMonthSelect">
+              <option value="">اختر الشهر</option>
+              <option value="1">1 - يناير / كانون الثاني</option>
+              <option value="2">2 - فبراير / شباط</option>
+              <option value="3">3 - مارس / آذار</option>
+              <option value="4">4 - أبريل / نيسان</option>
+              <option value="5">5 - مايو / أيار</option>
+              <option value="6">6 - يونيو / حزيران</option>
+              <option value="7">7 - يوليو / تموز</option>
+              <option value="8">8 - أغسطس / آب</option>
+              <option value="9">9 - سبتمبر / أيلول</option>
+              <option value="10">10 - أكتوبر / تشرين الأول</option>
+              <option value="11">11 - نوفمبر / تشرين الثاني</option>
+              <option value="12">12 - ديسمبر / كانون الأول</option>
+            </select>
+          </div>
+          <div>
+            <label for="birthYearSelect">السنة</label>
+            <select id="birthYearSelect"></select>
           </div>
         </div>
 
-        <p id="zBio" class="zodiac-bio"></p>
-
-        <div class="share-row">
-          <span style="color: var(--muted); font-size: 0.88rem;">
-            شارك النتيجة على أي موقع واحصل على <strong style="color: var(--neon);">+25 نقطة</strong>:
-          </span>
-          <div class="share-actions">
-            <button class="btn-share" onclick="shareNow('native')">مشاركة</button>
-            <button class="btn-share" onclick="shareNow('whatsapp')">واتساب</button>
-            <button class="btn-share" onclick="shareNow('x')">X</button>
-            <button class="btn-share" onclick="shareNow('copy')">نسخ الرابط</button>
-          </div>
+        <div class="radio-group" role="radiogroup" aria-label="اختر نوع البرج">
+          <label class="radio-pill">
+            <input type="radio" name="zodiacMode" value="all" checked />
+            <span>استخراج كل الأنواع بنفس الضغطة</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="zodiacMode" value="astro" />
+            <span>البرج الفلكي</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="zodiacMode" value="chinese" />
+            <span>البرج الصيني</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="zodiacMode" value="monthly" />
+            <span>البرج الشهري</span>
+          </label>
         </div>
-      </div>
-    </div>
+
+        <div class="actions-row">
+          <button class="btn" id="calcZodiacBtn" type="button">استخراج البرج (10 نقاط)</button>
+        </div>
+        <div id="zodiacOutput"></div>
+      </section>
+
+      <div class="banner-slot" data-ad-key="297dd0dec9845987bf6e7f08ee8f028e" data-ad-w="300" data-ad-h="250"></div>
+    </main>
+
+    <aside class="side-ads" aria-hidden="true"></aside>
   </div>
 
   <script>
-    const ABJAD = {
-      'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ء': 1, 'ؤ': 1, 'ئ': 1, 'ى': 1,
-      'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ز': 7, 'ح': 8, 'ط': 9,
-      'ي': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
-      'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+    const SMART_LINK_URL = "https://asiafilm.org/4/56aaa9153709df41930060678aa64610";
+    const AD_SCRIPT_BASE = "https://bicea.org/22";
+    const STORAGE_KEY = "abjad_wafq_points_state_v1";
+    const REF_CLAIMED_KEY = "abjad_wafq_ref_claimed_v1";
+
+    function formatInsufficientPointsMessage(requiredPoints, currentPoints) {
+      const needed = Math.max(0, requiredPoints - currentPoints);
+      return `رصيدك الحالي (${currentPoints} نقطة) غير كافٍ — المطلوب ${requiredPoints} نقاط (ينقصك ${needed} نقطة). شاهد إعلاناً (+10) أو استلم مكافأتك اليومية أو شارك النتيجة (+40) أو ادعُ صديقاً (+50).`;
+    }
+
+    function getWafqPageUrl(sumValue) {
+      const targetUrl = new URL("wafq.html", window.location.href);
+      if (typeof sumValue === "number" && Number.isFinite(sumValue) && sumValue > 0) {
+        targetUrl.searchParams.set("sum", String(sumValue));
+      }
+      return targetUrl.toString();
+    }
+
+    function mountIsolatedBanners() {
+      document.querySelectorAll(".banner-slot[data-ad-key]").forEach((slot) => {
+        const key = slot.getAttribute("data-ad-key");
+        const w = parseInt(slot.getAttribute("data-ad-w"), 10);
+        const h = parseInt(slot.getAttribute("data-ad-h"), 10);
+        if (!key || !w || !h) return;
+
+        const iframe = document.createElement("iframe");
+        iframe.width = String(w);
+        iframe.height = String(h);
+        iframe.style.width = `${w}px`;
+        iframe.style.height = `${h}px`;
+        iframe.style.border = "0";
+        iframe.style.overflow = "hidden";
+        iframe.loading = "lazy";
+        iframe.scrolling = "no";
+
+        slot.innerHTML = "";
+        slot.appendChild(iframe);
+
+        const doc = iframe.contentDocument || iframe.contentWindow?.document;
+        if (doc) {
+          doc.open();
+          doc.write(`<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>
+            <script>
+              atOptions = {
+                'key' : '${key}',
+                'format' : 'iframe',
+                'height' : ${h},
+                'width' : ${w},
+                'params' : {}
+              };
+            <\/script>
+            <script data-cfasync="false" src="${AD_SCRIPT_BASE}/${key}"><\/script>
+          </body></html>`);
+          doc.close();
+        }
+      });
+    }
+
+    const CONFIG = {
+      WELCOME_BONUS: 25,
+      AD_REWARD: 10,
+      TASK_COST: 10,
+      SHARE_REWARD: 40,
+      REFERRAL_REWARD: 50,
+      AD_COOLDOWN_SECONDS: 12,
+      MAX_ADS_PER_HOUR: 12,
+      MAX_ADS_PER_DAY: 40,
+      WEEKLY_DAILY_REWARDS: [5, 10, 15, 20, 25, 30, 40]
     };
 
-    const WESTERN = [
-      { name: "برج الحمل", icon: "♈", traits: "قيادي ومبادر وجريء", pros: "الشجاعة وسرعة الحسم والصدق", cons: "التسرع ونفاد الصبر", day: "الثلاثاء", planet: "المريخ", stone: "الماس", num: "9" },
-      { name: "برج الثور", icon: "♉", traits: "هادئ وثابت وعملي", pros: "الإخلاص والصبر والاعتمادية", cons: "العناد ومقاومة التغيير", day: "الجمعة", planet: "الزهرة", stone: "الزمرد", num: "6" },
-      { name: "برج الجوزاء", icon: "♊", traits: "ذكي ومتواصل وسريع البديهة", pros: "المرونة وحب المعرفة واللباقة", cons: "التشتت والتردد", day: "الأربعاء", planet: "عطارد", stone: "العقيق", num: "5" },
-      { name: "برج السرطان", icon: "♋", traits: "حدسي وعاطفي ومرتبط بالجذور", pros: "الوفاء والحنان وقوة الحدس", cons: "الحساسية الزائدة وتقلب المزاج", day: "الإثنين", planet: "القمر", stone: "اللؤلؤ", num: "2" },
-      { name: "برج الأسد", icon: "♌", traits: "واثق وكريم وذو حضور قوي", pros: "الكرم والشهامة والطموح", cons: "حب الظهور وحساسية الكبرياء", day: "الأحد", planet: "الشمس", stone: "الياقوت", num: "1" },
-      { name: "برج العذراء", icon: "♍", traits: "تحليلي ودقيق ومنظم", pros: "الإتقان والذكاء العملي والخدمة", cons: "القلق وكثرة التدقيق", day: "الأربعاء", planet: "عطارد", stone: "اليشم", num: "5" },
-      { name: "برج الميزان", icon: "♎", traits: "دبلوماسي ومتوازن ومحب للعدل", pros: "الإنصاف واللطف وحسن الذوق", cons: "التردد وتجنب المواجهة", day: "الجمعة", planet: "الزهرة", stone: "الأوبال", num: "6" },
-      { name: "برج العقرب", icon: "♏", traits: "عميق وقوي الإرادة وبصير", pros: "التركيز والوفاء والصلابة", cons: "الكتمان والغيرة الشديدة", day: "الثلاثاء", planet: "بلوتو", stone: "التوباز", num: "8" },
-      { name: "برج القوس", icon: "♐", traits: "متفائل وحر ومحب للاستكشاف", pros: "الروح الإيجابية والصدق وسعة الأفق", cons: "الصراحة الحادة وعدم الالتزام بالروتين", day: "الخميس", planet: "المشتري", stone: "الفيروز", num: "3" },
-      { name: "برج الجدي", icon: "♑", traits: "منضبط وطموح ومسؤول", pros: "الصبر والجدية وبناء النجاح", cons: "الصرامة والانشغال الدائم بالعمل", day: "السبت", planet: "زحل", stone: "العقيق الأسود", num: "8" },
-      { name: "برج الدلو", icon: "♒", traits: "مستقل ومبتكر وإنساني", pros: "الإبداع والأصالة وحب الخير", cons: "العناد الفكري والابتعاد العاطفي", day: "السبت", planet: "أورانوس", stone: "الجمشت", num: "4" },
-      { name: "برج الحوت", icon: "♓", traits: "حالم ورحيم وذو خيال واسع", pros: "الطيبة والإبداع والحدس الروحي", cons: "الشرود والتأثر السريع بالمحيط", day: "الخميس", planet: "نبتون", stone: "الزبرجد الأزرق", num: "7" }
+    const ABJAD_MAP = {
+      "أ": 1, "ا": 1, "إ": 1, "آ": 1,
+      "ب": 2, "ج": 3, "د": 4,
+      "ه": 5, "ة": 5, "و": 6, "ز": 7, "ح": 8, "ط": 9,
+      "ي": 10, "ى": 10, "ك": 20, "ل": 30, "م": 40, "ن": 50,
+      "س": 60, "ع": 70, "ف": 80, "ص": 90,
+      "ق": 100, "ر": 200, "ش": 300, "ت": 400, "ث": 500,
+      "خ": 600, "ذ": 700, "ض": 800, "ظ": 900, "غ": 1000
+    };
+
+    const LETTER_ELEMENT = {
+      "أ": "ناري", "ا": "ناري", "إ": "ناري", "آ": "ناري",
+      "ه": "ناري", "ة": "ناري",
+      "ط": "ناري", "م": "ناري", "ف": "ناري", "ش": "ناري", "ذ": "ناري",
+      "ب": "ترابي", "و": "ترابي", "ي": "ترابي", "ى": "ترابي",
+      "ن": "ترابي", "ص": "ترابي", "ت": "ترابي", "ض": "ترابي",
+      "ج": "هوائي", "ز": "هوائي", "ك": "هوائي", "س": "هوائي",
+      "ق": "هوائي", "ث": "هوائي", "ظ": "هوائي",
+      "د": "مائي", "ح": "مائي", "ل": "مائي", "ع": "مائي",
+      "ر": "مائي", "خ": "مائي", "غ": "مائي"
+    };
+
+    const ASTRO_ZODIAC = [
+      { name: "الحمل", element: "ناري", start: [3, 21], end: [4, 19] },
+      { name: "الثور", element: "ترابي", start: [4, 20], end: [5, 20] },
+      { name: "الجوزاء", element: "هوائي", start: [5, 21], end: [6, 20] },
+      { name: "السرطان", element: "مائي", start: [6, 21], end: [7, 22] },
+      { name: "الأسد", element: "ناري", start: [7, 23], end: [8, 22] },
+      { name: "العذراء", element: "ترابي", start: [8, 23], end: [9, 22] },
+      { name: "الميزان", element: "هوائي", start: [9, 23], end: [10, 22] },
+      { name: "العقرب", element: "مائي", start: [10, 23], end: [11, 21] },
+      { name: "القوس", element: "ناري", start: [11, 22], end: [12, 21] },
+      { name: "الجدي", element: "ترابي", start: [12, 22], end: [1, 19] },
+      { name: "الدلو", element: "هوائي", start: [1, 20], end: [2, 18] },
+      { name: "الحوت", element: "مائي", start: [2, 19], end: [3, 20] }
     ];
 
-    const CHINESE = [
-      { name: "الفأر (الصيني)", icon: "🐀", traits: "ذكي وسريع البديهة واجتماعي", pros: "الفطنة وحسن التخطيط", cons: "الحذر الزائد والقلق", day: "الأربعاء", planet: "عطارد", stone: "العقيق", num: "2" },
-      { name: "الثور (الصيني)", icon: "🐂", traits: "صبور ومثابر وموثوق", pros: "الثبات والعمل الدؤوب", cons: "العناد وصعوبة التراجع", day: "السبت", planet: "زحل", stone: "الزمرد", num: "1" },
-      { name: "النمر (الصيني)", icon: "🐅", traits: "شجاع ومغامر وقيادي", pros: "الجرأة والحماس والدفاع عن الحق", cons: "الاندفاع وسرعة الانفعال", day: "الثلاثاء", planet: "المريخ", stone: "الياقوت", num: "3" },
-      { name: "الأرنب (الصيني)", icon: "🐇", traits: "لطيف وحكيم وهادئ", pros: "الدبلوماسية والذوق والهدوء", cons: "التردد وتجنب الصدام", day: "الجمعة", planet: "الزهرة", stone: "اللؤلؤ", num: "4" },
-      { name: "التنين (الصيني)", icon: "🐉", traits: "قوي وطموح وملهم", pros: "الكاريزما والكرم والرؤية", cons: "الاعتداد بالنفس وقلة الصبر", day: "الأحد", planet: "الشمس", stone: "الجمشت", num: "6" },
-      { name: "الأفعى (الصيني)", icon: "🐍", traits: "حكيم ومتأمل وبصير", pros: "البصيرة وضبط النفس", cons: "الكتمان والشك", day: "الإثنين", planet: "القمر", stone: "الأوبال", num: "8" },
-      { name: "الحصان (الصيني)", icon: "🐎", traits: "نشيط وحر ومتفائل", pros: "الحيوية والانطلاق والصدق", cons: "نفاد الصبر وعدم الاستقرار", day: "الخميس", planet: "المشتري", stone: "التوباز", num: "7" },
-      { name: "العنزة (الصيني)", icon: "🐐", traits: "فنان وعطوف ومسالم", pros: "الرقة والإبداع والتعاون", cons: "الحساسية والتردد تحت الضغط", day: "الإثنين", planet: "القمر", stone: "الزمرد", num: "2" },
-      { name: "القرد (الصيني)", icon: "🐒", traits: "ذكي ومرح ومبتكر", pros: "المرونة وحل المشكلات بذكاء", cons: "الملل السريع وتشتت التركيز", day: "الأربعاء", planet: "عطارد", stone: "الزبرجد", num: "9" },
-      { name: "الديك (الصيني)", icon: "🐓", traits: "منظم وصريح ودقيق", pros: "الاجتهاد والوضوح والانضباط", cons: "النقد المباشر والتمسك بالتفاصيل", day: "الأحد", planet: "الشمس", stone: "السترين", num: "5" },
-      { name: "الكلب (الصيني)", icon: "🐕", traits: "وفيّ وصادق وشهم", pros: "الإخلاص والأمانة والمسؤولية", cons: "القلق والحذر الزائد", day: "السبت", planet: "زحل", stone: "الماس", num: "3" },
-      { name: "الخنزير (الصيني)", icon: "🐖", traits: "كريم ومتسامح ومحب للحياة", pros: "الكرم والصفاء والبساطة", cons: "الثقة الزائدة أحياناً", day: "الخميس", planet: "المشتري", stone: "الفيروز", num: "8" }
+    const CHINESE_ANIMALS = [
+      "الفأر", "الثور", "النمر", "الأرنب", "التنين", "الأفعى",
+      "الحصان", "الماعز", "القرد", "الديك", "الكلب", "الخنزير"
     ];
 
-    const NUMEROLOGY = [
-      { name: "الريادة والبداية (1)", icon: "☀️", traits: "مستقل وقيادي ومبادر", pros: "الإرادة والابتكار والاعتماد على الذات", cons: "العناد والفردية", day: "الأحد", planet: "الشمس", stone: "الياقوت", num: "1" },
-      { name: "التناغم والحدس (2)", icon: "🌙", traits: "متعاون ودبلوماسي ومرهف الحس", pros: "الذكاء العاطفي والتوفيق واللطف", cons: "الحساسية والتردد", day: "الإثنين", planet: "القمر", stone: "اللؤلؤ", num: "2" },
-      { name: "الإبداع والتعبير (3)", icon: "✨", traits: "متفائل ومبدع ومحبوب", pros: "البهجة وسهولة التواصل والخيال", cons: "تشتت الطاقة", day: "الخميس", planet: "المشتري", stone: "الفيروز", num: "3" },
-      { name: "البناء والنظام (4)", icon: "🏛️", traits: "عملي ومنظم وصلب", pros: "الانضباط والصبر والموثوقية", cons: "الجمود أمام التغيير المفاجئ", day: "السبت", planet: "زحل", stone: "العقيق", num: "4" },
-      { name: "الحرية والتجدد (5)", icon: "🧭", traits: "حيوي وفضولي ومرن", pros: "سرعة التكيف وحب المعرفة", cons: "الاندفاع وتقلب المسار", day: "الأربعاء", planet: "عطارد", stone: "الزبرجد", num: "5" },
-      { name: "المسؤولية والجمال (6)", icon: "⚖️", traits: "متوازن وعطوف ومحب للعدل", pros: "الوفاء والذوق الرفيع والعطاء", cons: "تحمل أعباء إضافية", day: "الجمعة", planet: "الزهرة", stone: "الزمرد", num: "6" },
-      { name: "الحكمة والتأمل (7)", icon: "🔮", traits: "باحث وعميق وتحليلي", pros: "البصيرة والهدوء والعمق الفكري", cons: "العزلة والكتمان", day: "الإثنين", planet: "نبتون", stone: "الجمشت", num: "7" },
-      { name: "القوة والإنجاز (8)", icon: "👑", traits: "طموح وتنفيذي ومؤثر", pros: "الحسم والإدارة والقدرة على الإنجاز", cons: "الصرامة", day: "السبت", planet: "زحل", stone: "التوباز", num: "8" },
-      { name: "العطاء والاكتمال (9)", icon: "🌟", traits: "إنساني وحكيم وواسع الأفق", pros: "الكرم والتسامح والرؤية الشاملة", cons: "المثالية الزائدة", day: "الثلاثاء", planet: "المريخ", stone: "المرجان", num: "9" },
-      { name: "الإلهام المميز (11)", icon: "⚡", traits: "استثنائي ذو حدس عالٍ ورؤية ملهمة", pros: "الإلهام والبصيرة والتميز", cons: "التوتر والحساسية", day: "الإثنين", planet: "القمر وأورانوس", stone: "حجر القمر", num: "11" },
-      { name: "البناء الكبير المميز (22)", icon: "🌐", traits: "قيادي يجمع بين الرؤية والتنفيذ", pros: "تحويل الخطط الكبرى إلى واقع", cons: "الضغط الناتج عن السعي للكمال", day: "السبت", planet: "زحل وأورانوس", stone: "اللازورد", num: "22" },
-      { name: "السمو والتوجيه المميز (33)", icon: "🕊️", traits: "معطاء وحكيم وذو طاقة إرشادية عالية", pros: "الرحمة والحكمة والتأثير الإيجابي", cons: "إهمال الذات لصالح الآخرين", day: "الجمعة", planet: "الزهرة ونبتون", stone: "الفيروز الملكي", num: "33" }
-    ];
+    const CHINESE_ELEMENTS = ["خشب", "نار", "أرض", "معدن", "ماء"];
 
-    const POINTS_KEY = "unified_app_points_v1";
-    let lastShareKey = "";
-    let lastShareText = "";
+    const MONTHLY_ZODIAC = {
+      1: "الجدي / الدلو",
+      2: "الدلو / الحوت",
+      3: "الحوت / الحمل",
+      4: "الحمل / الثور",
+      5: "الثور / الجوزاء",
+      6: "الجوزاء / السرطان",
+      7: "السرطان / الأسد",
+      8: "الأسد / العذراء",
+      9: "العذراء / الميزان",
+      10: "الميزان / العقرب",
+      11: "العقرب / القوس",
+      12: "القوس / الجدي"
+    };
 
-    function getPoints() {
-      if (localStorage.getItem(POINTS_KEY) === null) {
-        localStorage.setItem(POINTS_KEY, "25");
+    function populateBirthSelects() {
+      const daySel = document.getElementById("birthDaySelect");
+      const yearSel = document.getElementById("birthYearSelect");
+
+      daySel.innerHTML = `<option value="">اختر اليوم</option>`;
+      for (let d = 1; d <= 31; d++) {
+        daySel.innerHTML += `<option value="${d}">${d}</option>`;
       }
-      const val = parseInt(localStorage.getItem(POINTS_KEY), 10) || 0;
-      document.getElementById("pointsVal").textContent = val;
-      return val;
-    }
 
-    function setPoints(val) {
-      const safe = Math.max(0, val);
-      localStorage.setItem(POINTS_KEY, String(safe));
-      document.getElementById("pointsVal").textContent = safe;
-      return safe;
-    }
-
-    function showMsg(msg, isOk = true) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = msg;
-      el.className = "notice " + (isOk ? "ok" : "err");
-    }
-
-    function claimDailyReward() {
-      const today = new Date().toISOString().slice(0, 10);
-      const key = "daily_reward_" + today;
-      if (localStorage.getItem(key)) {
-        showMsg("لقد استلمت مكافأة الدخول اليومي مسبقاً اليوم.", false);
-        return;
+      const currentYear = new Date().getFullYear();
+      yearSel.innerHTML = `<option value="">اختر السنة</option>`;
+      for (let y = currentYear; y >= 1920; y--) {
+        yearSel.innerHTML += `<option value="${y}">${y}</option>`;
       }
-      localStorage.setItem(key, "1");
-      const next = setPoints(getPoints() + 15);
-      showMsg(`تمت إضافة +15 نقطة لمكافأة الدخول اليومي. رصيدك الآن: ${next} نقطة.`, true);
     }
 
-    function inviteFriendReward() {
-      const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=friend`;
-      navigator.clipboard?.writeText(inviteUrl).catch(() => {});
-      const next = setPoints(getPoints() + 50);
-      showMsg(`تم نسخ رابط الدعوة وإضافة +50 نقطة! رصيدك الآن: ${next} نقطة.`, true);
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function watchDirectLinkReward() {
-      window.open("https://www.effectivegatecpm.com/", "_blank", "noopener,noreferrer");
-      const next = setPoints(getPoints() + 20);
-      showMsg(`شكراً لمشاهدة إعلان Direct Link! تمت إضافة +20 نقطة. رصيدك الآن: ${next} نقطة.`, true);
+    function generateRefCode() {
+      return "REF-" + Math.random().toString(36).substring(2, 8).toUpperCase();
     }
 
-    function calcAbjad(str) {
-      let total = 0;
-      let count = 0;
-      const arr = Array.from(str.trim());
-      for (let i = 0; i < arr.length; i++) {
-        const c = arr[i];
-        if (c === "ّ") {
-          for (let j = i - 1; j >= 0; j--) {
-            if (ABJAD[arr[j]]) {
-              total += ABJAD[arr[j]];
-              break;
-            }
-          }
-        } else if (ABJAD[c]) {
-          total += ABJAD[c];
-          count++;
-        }
-      }
-      return { total, count };
-    }
-
-    function simplifyNum(n) {
-      if (n <= 0) return { label: "0", master: null, base: 1 };
-      let cur = n;
-      let master = null;
-      while (cur > 9) {
-        if (cur === 11 || cur === 22 || cur === 33) {
-          master = cur;
-          break;
-        }
-        cur = String(cur).split("").reduce((s, d) => s + parseInt(d, 10), 0);
-      }
-      let base = cur;
-      while (base > 9) {
-        base = String(base).split("").reduce((s, d) => s + parseInt(d, 10), 0);
-      }
+    function getDefaultState() {
       return {
-        label: master ? `${master} (مميز) / ${base}` : `${base}`,
-        master,
-        base
+        points: CONFIG.WELCOME_BONUS,
+        refCode: generateRefCode(),
+        invitedCount: 0,
+        lastResultSummary: "",
+        lastCalculatedSum: null,
+        lastShareDate: "",
+        adTimestamps: [],
+        daily: {
+          streakDay: 0,
+          lastClaimDate: ""
+        }
       };
     }
 
-    function westernByDate(dateStr) {
-      const d = new Date(dateStr);
-      const day = d.getUTCDate();
-      const m = d.getUTCMonth() + 1;
-      if ((m === 3 && day >= 21) || (m === 4 && day <= 19)) return WESTERN[0];
-      if ((m === 4 && day >= 20) || (m === 5 && day <= 20)) return WESTERN[1];
-      if ((m === 5 && day >= 21) || (m === 6 && day <= 20)) return WESTERN[2];
-      if ((m === 6 && day >= 21) || (m === 7 && day <= 22)) return WESTERN[3];
-      if ((m === 7 && day >= 23) || (m === 8 && day <= 22)) return WESTERN[4];
-      if ((m === 8 && day >= 23) || (m === 9 && day <= 22)) return WESTERN[5];
-      if ((m === 9 && day >= 23) || (m === 10 && day <= 22)) return WESTERN[6];
-      if ((m === 10 && day >= 23) || (m === 11 && day <= 21)) return WESTERN[7];
-      if ((m === 11 && day >= 22) || (m === 12 && day <= 21)) return WESTERN[8];
-      if ((m === 12 && day >= 22) || (m === 1 && day <= 19)) return WESTERN[9];
-      if ((m === 1 && day >= 20) || (m === 2 && day <= 18)) return WESTERN[10];
-      return WESTERN[11];
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = getDefaultState();
+          saveState(fresh);
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          daily: {
+            ...getDefaultState().daily,
+            ...(parsed.daily || {})
+          },
+          adTimestamps: Array.isArray(parsed.adTimestamps) ? parsed.adTimestamps : []
+        };
+      } catch {
+        return getDefaultState();
+      }
     }
 
-    function chineseByDate(dateStr) {
-      const yr = new Date(dateStr).getUTCFullYear();
-      const idx = ((yr - 1900) % 12 + 12) % 12;
-      return CHINESE[idx];
+    function saveState(s) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     }
 
-    function runCalculation() {
-      const text = document.getElementById("inputText").value.trim();
-      const sys = document.getElementById("zodiacSystem").value;
-      const bDate = document.getElementById("birthDate").value;
+    let state = loadState();
+    let adCooldownTimer = null;
+    let adRemainingSeconds = 0;
 
-      if (!text) {
-        showMsg("يرجى إدخال الاسم أو النص أولاً.", false);
-        return;
-      }
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("systemToast");
+      el.textContent = msg;
+      el.className = `toast ${type}`;
+    }
 
-      const { total, count } = calcAbjad(text);
-      if (total === 0) {
-        showMsg("يرجى إدخال حروف عربية صالحة للحساب.", false);
-        return;
-      }
+    function pruneAdTimestamps() {
+      const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+      state.adTimestamps = state.adTimestamps.filter((ts) => ts >= oneDayAgo);
+    }
 
-      const currentPts = getPoints();
-      if (currentPts < 5) {
-        showMsg("رصيدك أقل من 5 نقاط. نفّذ مهمة أو شارك لكسب النقاط.", false);
-        return;
-      }
+    function getAdCounts() {
+      pruneAdTimestamps();
+      const now = Date.now();
+      const oneHourAgo = now - 60 * 60 * 1000;
+      return {
+        lastHour: state.adTimestamps.filter((ts) => ts >= oneHourAgo).length,
+        last24h: state.adTimestamps.length
+      };
+    }
 
-      const afterDeduct = setPoints(currentPts - 5);
-      const simp = simplifyNum(total);
+    function getNextDailyRewardInfo() {
+      const today = getTodayKey();
+      const alreadyClaimedToday = state.daily.lastClaimDate === today;
+      const nextIndex = state.daily.streakDay >= 7 ? 0 : state.daily.streakDay;
+      const reward = CONFIG.WEEKLY_DAILY_REWARDS[nextIndex];
+      const dayNumber = nextIndex + 1;
+      return { alreadyClaimedToday, reward, dayNumber };
+    }
 
-      let item;
-      let subLabel = "";
+    function renderHUD() {
+      pruneAdTimestamps();
+      saveState(state);
 
-      if (sys === "western") {
-        item = bDate ? westernByDate(bDate) : WESTERN[(total - 1) % 12];
-        subLabel = bDate ? "برج فلكي (حسب تاريخ الميلاد)" : "برج فلكي (مستخرج من الجُمّل)";
-      } else if (sys === "chinese") {
-        item = bDate ? chineseByDate(bDate) : CHINESE[(total - 1) % 12];
-        subLabel = bDate ? "برج صيني (حسب سنة الميلاد)" : "برج صيني (مستخرج من الجُمّل)";
+      document.getElementById("pointsDisplay").textContent = `النقاط: ${state.points}`;
+
+      const { lastHour, last24h } = getAdCounts();
+      const watchBtn = document.getElementById("watchAdBtn");
+
+      if (adRemainingSeconds > 0) {
+        watchBtn.disabled = true;
+        watchBtn.textContent = `انتظر ${adRemainingSeconds}ث`;
+      } else if (lastHour >= CONFIG.MAX_ADS_PER_HOUR || last24h >= CONFIG.MAX_ADS_PER_DAY) {
+        watchBtn.disabled = true;
+        watchBtn.textContent = "حد الإعلانات";
       } else {
-        if (simp.master === 11) item = NUMEROLOGY[9];
-        else if (simp.master === 22) item = NUMEROLOGY[10];
-        else if (simp.master === 33) item = NUMEROLOGY[11];
-        else item = NUMEROLOGY[simp.base - 1];
-        subLabel = "برج رقمي (التبسيط والأرقام المميزة)";
+        watchBtn.disabled = false;
+        watchBtn.textContent = `+${CONFIG.AD_REWARD} إعلان`;
       }
 
-      document.getElementById("totalOut").textContent = total;
-      document.getElementById("simpOut").textContent = simp.label;
-      document.getElementById("countOut").textContent = count;
-
-      document.getElementById("zIcon").textContent = item.icon;
-      document.getElementById("zTitle").textContent = item.name;
-      document.getElementById("zSub").textContent = subLabel;
-
-      const bio =
-        `يتميّز حساب «${text}» بانتمائه إلى ${item.name} (${item.icon})، حيث تتجلى صفاته العامة في أنه ${item.traits}. ` +
-        `ومن أبرز إيجابياته ${item.pros}، بينما من أبرز سلبياته ${item.cons}. ` +
-        `ويُعدّ يوم ${item.day} هو يومه المفضل، وكوكبه هو ${item.planet}، وحجره المفضل هو ${item.stone}، ورقمه المفضل هو (${item.num}).`;
-
-      document.getElementById("zBio").textContent = bio;
-      document.getElementById("outputCard").classList.remove("hidden");
-
-      lastShareKey = `share_${text}_${sys}_${total}`;
-      lastShareText = `حساب الجُمّل لـ (${text}) = ${total} | ${item.name} ${item.icon}\n${bio}`;
-      showMsg(`تم الحساب وخصم 5 نقاط. رصيدك الحالي: ${afterDeduct} نقطة.`, true);
-    }
-
-    function grantSharePoints() {
-      if (!lastShareKey) return;
-      if (!sessionStorage.getItem(lastShareKey)) {
-        sessionStorage.setItem(lastShareKey, "1");
-        const next = setPoints(getPoints() + 25);
-        showMsg(`تمت المشاركة وحصلت على +25 نقطة! رصيدك الآن: ${next} نقطة.`, true);
+      const dailyInfo = getNextDailyRewardInfo();
+      const dailyBtn = document.getElementById("dailyBonusBtn");
+      if (dailyInfo.alreadyClaimedToday) {
+        dailyBtn.disabled = true;
+        dailyBtn.textContent = `تم استلام اليوم (${state.daily.streakDay}/7)`;
       } else {
-        showMsg("تمت مشاركة هذه النتيجة مسبقاً (تم احتساب +25 نقطة لها سابقاً).", true);
+        dailyBtn.disabled = false;
+        dailyBtn.textContent = `دخول يومي (+${dailyInfo.reward} نقطة)`;
       }
+
+      document.getElementById("dailyCycleInfo").textContent =
+        `مكافأة الدخول اليومي: اليوم ${dailyInfo.dayNumber} من 7 بقيمة +${dailyInfo.reward} نقطة | المدعوون: ${state.invitedCount}`;
+
+      document.getElementById("statusBar").textContent =
+        `إعلانات الساعة: ${lastHour}/${CONFIG.MAX_ADS_PER_HOUR} • اليوم: ${last24h}/${CONFIG.MAX_ADS_PER_DAY}`;
+
+      const wafqNavLink = document.getElementById("wafqNavLink");
+      if (wafqNavLink) {
+        wafqNavLink.href = getWafqPageUrl(state.lastCalculatedSum);
+      }
+
+      const openWafqBtn = document.getElementById("openWafqFromSumBtn");
+      openWafqBtn.disabled = !(typeof state.lastCalculatedSum === "number" && Number.isFinite(state.lastCalculatedSum) && state.lastCalculatedSum >= 0);
     }
 
-    async function shareNow(channel) {
-      const pageUrl = window.location.href;
-      const payload = `${lastShareText}\n${pageUrl}`;
+    function handleIncomingReferral() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get("ref") || "").trim();
+      if (!ref || ref === state.refCode || localStorage.getItem(REF_CLAIMED_KEY)) return;
+      localStorage.setItem(REF_CLAIMED_KEY, ref);
+      state.points += CONFIG.REFERRAL_REWARD;
+      state.invitedCount += 1;
+      saveState(state);
+      showToast(`تم تفعيل دعوة الصديق وحصلت على +${CONFIG.REFERRAL_REWARD} نقطة!`, "ok");
+    }
 
-      if (channel === "native" && navigator.share) {
-        try {
-          await navigator.share({ title: "حاسبة الجُمّل والأبراج", text: lastShareText, url: pageUrl });
-          grantSharePoints();
-        } catch (e) {}
+    function handleWatchAd() {
+      const { lastHour, last24h } = getAdCounts();
+      if (lastHour >= CONFIG.MAX_ADS_PER_HOUR) {
+        showToast(`بلغت الحد الأقصى للإعلانات في الساعة (${CONFIG.MAX_ADS_PER_HOUR}).`, "err");
+        renderHUD();
+        return;
+      }
+      if (last24h >= CONFIG.MAX_ADS_PER_DAY) {
+        showToast(`بلغت الحد الأقصى للإعلانات اليومي (${CONFIG.MAX_ADS_PER_DAY}).`, "err");
+        renderHUD();
+        return;
+      }
+      if (adRemainingSeconds > 0) return;
+
+      window.open(SMART_LINK_URL, "_blank", "noopener,noreferrer");
+      adRemainingSeconds = CONFIG.AD_COOLDOWN_SECONDS;
+      renderHUD();
+
+      clearInterval(adCooldownTimer);
+      adCooldownTimer = setInterval(() => {
+        adRemainingSeconds -= 1;
+        if (adRemainingSeconds <= 0) {
+          clearInterval(adCooldownTimer);
+          adRemainingSeconds = 0;
+          state.points += CONFIG.AD_REWARD;
+          state.adTimestamps.push(Date.now());
+          saveState(state);
+          showToast(`تمت إضافة +${CONFIG.AD_REWARD} نقطة بعد إتمام الإعلان.`, "ok");
+          renderHUD();
+        } else {
+          renderHUD();
+        }
+      }, 1000);
+    }
+
+    function handleDailyBonus() {
+      const info = getNextDailyRewardInfo();
+      if (info.alreadyClaimedToday) {
+        showToast("لقد استلمت مكافأة اليوم بالفعل.", "err");
+        return;
+      }
+      state.daily.streakDay = state.daily.streakDay >= 7 ? 1 : state.daily.streakDay + 1;
+      state.daily.lastClaimDate = getTodayKey();
+      state.points += info.reward;
+      saveState(state);
+      showToast(`مبروك! حصلت على +${info.reward} نقطة (اليوم ${state.daily.streakDay}).`, "ok");
+      renderHUD();
+    }
+
+    async function handleShareResult() {
+      const today = getTodayKey();
+      if (state.lastShareDate === today) {
+        showToast("لقد حصلت على مكافأة المشاركة لليوم (+40 نقطة).", "err");
+        return;
+      }
+      const textToShare = state.lastResultSummary
+        ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأوفاق`
+        : "جرّب حاسبة الجُمّل والأبراج ومولّد الأوفاق الآن!";
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "حاسبة الجُمّل والأوفاق", text: textToShare, url: window.location.href });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(`${textToShare} ${window.location.href}`);
+        }
+      } catch {
+        showToast("لم تكتمل عملية المشاركة.", "err");
+        return;
+      }
+      state.lastShareDate = today;
+      state.points += CONFIG.SHARE_REWARD;
+      saveState(state);
+      showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
+      renderHUD();
+    }
+
+    async function handleCopyInvite() {
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.refCode)}`;
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+      } catch {
+        prompt("انسخ رابط الدعوة:", inviteUrl);
+      }
+      showToast(`تم نسخ رابط الدعوة! ستحصل على +${CONFIG.REFERRAL_REWARD} نقطة لكل صديق جديد.`, "ok");
+    }
+
+    function spendTaskPoints() {
+      if (state.points < CONFIG.TASK_COST) {
+        showToast(formatInsufficientPointsMessage(CONFIG.TASK_COST, state.points), "err");
+        return false;
+      }
+      state.points -= CONFIG.TASK_COST;
+      saveState(state);
+      renderHUD();
+      return true;
+    }
+
+    function calculateAbjad() {
+      const raw = document.getElementById("abjadInput").value || "";
+      const letters = [];
+      let total = 0;
+      const elementCounts = { "ناري": 0, "ترابي": 0, "هوائي": 0, "مائي": 0 };
+
+      for (const ch of raw) {
+        if (Object.prototype.hasOwnProperty.call(ABJAD_MAP, ch)) {
+          letters.push(ch);
+          total += ABJAD_MAP[ch];
+          const el = LETTER_ELEMENT[ch] || "ترابي";
+          elementCounts[el] += 1;
+        }
+      }
+
+      if (letters.length === 0) {
+        showToast("يرجى إدخال حروف عربية صالحة للحساب.", "err");
         return;
       }
 
-      if (channel === "whatsapp") {
-        window.open(`https://wa.me/?text=${encodeURIComponent(payload)}`, "_blank", "noopener,noreferrer");
-        grantSharePoints();
-      } else if (channel === "x") {
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(lastShareText)}&url=${encodeURIComponent(pageUrl)}`, "_blank", "noopener,noreferrer");
-        grantSharePoints();
-      } else {
-        await navigator.clipboard?.writeText(payload).catch(() => {});
-        grantSharePoints();
-      }
+      if (!spendTaskPoints()) return;
+
+      const count = letters.length;
+      const pct = (k) => Math.round((elementCounts[k] / count) * 100);
+      const firePct = pct("ناري");
+      const earthPct = pct("ترابي");
+      const airPct = pct("هوائي");
+      const waterPct = pct("مائي");
+
+      state.lastCalculatedSum = total;
+      state.lastResultSummary = `حساب الجُمّل لـ "${raw.trim()}" = ${total} (عدد الحروف: ${count})`;
+      saveState(state);
+      renderHUD();
+
+      document.getElementById("abjadOutput").innerHTML = `
+        <div class="result-box">
+          <div>المجموع الأبجدي (حساب الجُمّل):</div>
+          <div style="font-size:1.7rem;font-weight:800;color:var(--accent-2);">${total}</div>
+          <div class="muted-note">عدد الحروف المحتسبة: ${count}</div>
+
+          <div class="bars">
+            <div class="bar-row">
+              <span>ناري</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${firePct}%"></div></div>
+              <span>${firePct}%</span>
+            </div>
+            <div class="bar-row">
+              <span>ترابي</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${earthPct}%"></div></div>
+              <span>${earthPct}%</span>
+            </div>
+            <div class="bar-row">
+              <span>هوائي</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${airPct}%"></div></div>
+              <span>${airPct}%</span>
+            </div>
+            <div class="bar-row">
+              <span>مائي</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${waterPct}%"></div></div>
+              <span>${waterPct}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+      showToast(`تم تنفيذ الحساب وخصم ${CONFIG.TASK_COST} نقاط.`, "ok");
     }
 
-    getPoints();
+    function getAstroZodiac(month, day) {
+      const inRange = (m, d, start, end) => {
+        const [sm, sd] = start;
+        const [em, ed] = end;
+        if (sm <= em) {
+          return (m > sm || (m === sm && d >= sd)) && (m < em || (m === em && d <= ed));
+        }
+        return (m > sm || (m === sm && d >= sd)) || (m < em || (m === em && d <= ed));
+      };
+      return ASTRO_ZODIAC.find((z) => inRange(month, day, z.start, z.end)) || ASTRO_ZODIAC[0];
+    }
+
+    function getChineseZodiac(year) {
+      const animalIndex = ((year - 4) % 12 + 12) % 12;
+      const elementIndex = Math.floor((((year - 4) % 10 + 10) % 10) / 2);
+      return {
+        animal: CHINESE_ANIMALS[animalIndex],
+        element: CHINESE_ELEMENTS[elementIndex]
+      };
+    }
+
+    function getSelectedZodiacMode() {
+      const checked = document.querySelector('input[name="zodiacMode"]:checked');
+      return checked ? checked.value : "all";
+    }
+
+    function calculateZodiac() {
+      const day = parseInt(document.getElementById("birthDaySelect").value, 10);
+      const month = parseInt(document.getElementById("birthMonthSelect").value, 10);
+      const year = parseInt(document.getElementById("birthYearSelect").value, 10);
+
+      if (!day || !month || !year) {
+        showToast("يرجى اختيار اليوم والشهر والسنة من القوائم المنسدلة.", "err");
+        return;
+      }
+
+      if (!spendTaskPoints()) return;
+
+      const astro = getAstroZodiac(month, day);
+      const chinese = getChineseZodiac(year);
+      const monthly = MONTHLY_ZODIAC[month] || "";
+      const mode = getSelectedZodiacMode();
+
+      const astroHtml = `<div class="details-item"><strong>البرج الفلكي:</strong> ${astro.name} (${astro.element})</div>`;
+      const chineseHtml = `<div class="details-item"><strong>البرج الصيني:</strong> ${chinese.animal} (${chinese.element})</div>`;
+      const monthlyHtml = `<div class="details-item"><strong>البرج الشهري:</strong> ${monthly}</div>`;
+
+      let renderedItems = "";
+      let summaryText = "";
+
+      if (mode === "astro") {
+        renderedItems = astroHtml;
+        summaryText = `البرج الفلكي: ${astro.name} (${astro.element})`;
+      } else if (mode === "chinese") {
+        renderedItems = chineseHtml;
+        summaryText = `البرج الصيني: ${chinese.animal} (${chinese.element})`;
+      } else if (mode === "monthly") {
+        renderedItems = monthlyHtml;
+        summaryText = `البرج الشهري: ${monthly}`;
+      } else {
+        renderedItems = `${astroHtml}${chineseHtml}${monthlyHtml}`;
+        summaryText = `الفلكي: ${astro.name} • الصيني: ${chinese.animal} • الشهري: ${monthly}`;
+      }
+
+      state.lastResultSummary = summaryText;
+      saveState(state);
+
+      document.getElementById("zodiacOutput").innerHTML = `
+        <div class="result-box">
+          <div class="details-grid">${renderedItems}</div>
+        </div>
+      `;
+
+      showToast(`تم استخراج البرج وخصم ${CONFIG.TASK_COST} نقاط.`, "ok");
+    }
+
+    mountIsolatedBanners();
+    populateBirthSelects();
+    document.getElementById("watchAdBtn").addEventListener("click", handleWatchAd);
+    document.getElementById("dailyBonusBtn").addEventListener("click", handleDailyBonus);
+    document.getElementById("shareResultBtn").addEventListener("click", handleShareResult);
+    document.getElementById("copyInviteBtn").addEventListener("click", handleCopyInvite);
+    document.getElementById("calcAbjadBtn").addEventListener("click", calculateAbjad);
+    document.getElementById("calcZodiacBtn").addEventListener("click", calculateZodiac);
+
+    document.getElementById("wafqNavLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      window.location.href = getWafqPageUrl(state.lastCalculatedSum);
+    });
+
+    document.getElementById("openWafqFromSumBtn").addEventListener("click", () => {
+      if (typeof state.lastCalculatedSum === "number" && Number.isFinite(state.lastCalculatedSum) && state.lastCalculatedSum >= 0) {
+        window.location.href = getWafqPageUrl(state.lastCalculatedSum);
+      }
+    });
+
+    handleIncomingReferral();
+    renderHUD();
   </script>
 </body>
 </html>
