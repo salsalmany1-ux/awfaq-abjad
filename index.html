@@ -927,7 +927,9 @@
     }
 
     function saveState(s) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      } catch {}
     }
 
     let state = loadState();
@@ -936,6 +938,7 @@
 
     function showToast(msg, type = "ok") {
       const el = document.getElementById("systemToast");
+      if (!el) return;
       el.textContent = msg;
       el.className = `toast ${type}`;
     }
@@ -1004,8 +1007,11 @@
     function handleIncomingReferral() {
       const params = new URLSearchParams(window.location.search);
       const ref = (params.get("ref") || "").trim();
-      if (!ref || ref === state.refCode || localStorage.getItem(REF_CLAIMED_KEY)) return;
-      localStorage.setItem(REF_CLAIMED_KEY, ref);
+      if (!ref || ref === state.refCode) return;
+      try {
+        if (localStorage.getItem(REF_CLAIMED_KEY)) return;
+        localStorage.setItem(REF_CLAIMED_KEY, ref);
+      } catch {}
       state.points += CONFIG.REFERRAL_REWARD;
       state.invitedCount += 1;
       saveState(state);
@@ -1026,7 +1032,17 @@
       }
       if (adRemainingSeconds > 0) return;
 
-      window.open(SMART_LINK_URL, "_blank", "noopener,noreferrer");
+      const adWin = window.open(SMART_LINK_URL, "_blank");
+      if (!adWin) {
+        const linkEl = document.createElement("a");
+        linkEl.href = SMART_LINK_URL;
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener";
+        document.body.appendChild(linkEl);
+        linkEl.click();
+        linkEl.remove();
+      }
+
       adRemainingSeconds = CONFIG.AD_COOLDOWN_SECONDS;
       renderHUD();
 
@@ -1061,6 +1077,32 @@
       renderHUD();
     }
 
+    function copyTextFallback(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch {}
+          ta.remove();
+        });
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+      return Promise.resolve();
+    }
+
     async function handleShareResult() {
       const today = getTodayKey();
       if (state.lastShareDate === today) {
@@ -1070,15 +1112,23 @@
       const textToShare = state.lastResultSummary
         ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأبراج`
         : "جرّب حاسبة الجُمّل والأبراج الآن!";
+      const shareUrl = window.location.href && window.location.href !== "about:blank" ? window.location.href : "";
       try {
-        if (navigator.share) {
-          await navigator.share({ title: "حاسبة الجُمّل والأبراج", text: textToShare, url: window.location.href });
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(`${textToShare} ${window.location.href}`);
+        if (typeof navigator.share === "function") {
+          await navigator.share({
+            title: "حاسبة الجُمّل والأبراج",
+            text: textToShare,
+            ...(shareUrl ? { url: shareUrl } : {})
+          });
+        } else {
+          await copyTextFallback(`${textToShare} ${shareUrl}`.trim());
         }
-      } catch {
-        showToast("لم تكتمل عملية المشاركة.", "err");
-        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          showToast("لم تكتمل عملية المشاركة.", "err");
+          return;
+        }
+        await copyTextFallback(`${textToShare} ${shareUrl}`.trim());
       }
       state.lastShareDate = today;
       state.points += CONFIG.SHARE_REWARD;
@@ -1088,12 +1138,11 @@
     }
 
     async function handleCopyInvite() {
-      const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.refCode)}`;
-      try {
-        await navigator.clipboard.writeText(inviteUrl);
-      } catch {
-        prompt("انسخ رابط الدعوة:", inviteUrl);
-      }
+      const base = (window.location.origin && window.location.origin !== "null")
+        ? `${window.location.origin}${window.location.pathname}`
+        : (window.location.href || "index.html").split("?")[0];
+      const inviteUrl = `${base}?ref=${encodeURIComponent(state.refCode)}`;
+      await copyTextFallback(inviteUrl);
       showToast(`تم نسخ رابط الدعوة! ستحصل على +${CONFIG.REFERRAL_REWARD} نقطة لكل صديق جديد.`, "ok");
     }
 
@@ -1269,15 +1318,26 @@
       showToast(`تم استخراج البرج وخصم ${CONFIG.TASK_COST} نقاط.`, "ok");
     }
 
+    function bindAllButtons() {
+      const bindings = [
+        ["watchAdBtn", handleWatchAd],
+        ["dailyBonusBtn", handleDailyBonus],
+        ["shareResultBtn", handleShareResult],
+        ["copyInviteBtn", handleCopyInvite],
+        ["calcAbjadBtn", calculateAbjad],
+        ["calcZodiacBtn", calculateZodiac]
+      ];
+      for (const [id, fn] of bindings) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.onclick = fn;
+        }
+      }
+    }
+
     mountIsolatedBanners();
     populateBirthSelects();
-    document.getElementById("watchAdBtn").addEventListener("click", handleWatchAd);
-    document.getElementById("dailyBonusBtn").addEventListener("click", handleDailyBonus);
-    document.getElementById("shareResultBtn").addEventListener("click", handleShareResult);
-    document.getElementById("copyInviteBtn").addEventListener("click", handleCopyInvite);
-    document.getElementById("calcAbjadBtn").addEventListener("click", calculateAbjad);
-    document.getElementById("calcZodiacBtn").addEventListener("click", calculateZodiac);
-
+    bindAllButtons();
     handleIncomingReferral();
     renderHUD();
   </script>
