@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة الجُمّل والأبراج والسمات</title>
+  <title>حاسبة الجُمّل والأبراج والنقاط</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #151923;
-      --card-2: #1c2230;
-      --accent: #ff6b00;
-      --accent-soft: rgba(255, 107, 0, 0.14);
-      --text: #f3f5f9;
-      --muted: #9aa4b2;
-      --border: #283042;
-      --success: #22c55e;
+      --bg: #070709;
+      --surface: #111216;
+      --surface-2: #181a20;
+      --neon: #ff5500;
+      --neon-glow: rgba(255, 85, 0, 0.22);
+      --text: #f5f5f7;
+      --muted: #9ca3af;
+      --border: #262932;
+      --ok: #22c55e;
     }
 
     * {
@@ -24,40 +24,45 @@
 
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #171c28 0%, var(--bg) 65%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      padding: 20px 14px 48px;
     }
 
-    .container {
-      max-width: 820px;
+    .wrap {
+      max-width: 860px;
       margin: 0 auto;
     }
 
-    header {
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 24px;
-      padding: 16px 20px;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
     }
 
-    header h1 {
+    .brand h1 {
       margin: 0;
-      font-size: 1.35rem;
-      color: var(--accent);
+      font-size: 1.25rem;
+      color: var(--neon);
     }
 
-    .points-badge {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
-      color: #ff9a4d;
+    .brand small {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .points-pill {
+      background: var(--neon-glow);
+      border: 1px solid var(--neon);
+      color: #ff8547;
       padding: 8px 16px;
       border-radius: 999px;
       font-weight: 700;
@@ -65,191 +70,220 @@
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .tasks-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-task {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-task:hover {
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     label {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .grid-inputs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 600px) {
-      .grid-inputs {
-        grid-template-columns: 1fr;
-      }
+      font-size: 0.9rem;
     }
 
     input, select {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
       outline: none;
     }
 
     input:focus, select:focus {
-      border-color: var(--accent);
+      border-color: var(--neon);
     }
 
-    .btn-primary {
+    .btn-main {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: none;
-      border-radius: 12px;
-      background: var(--accent);
+      border-radius: 11px;
+      background: var(--neon);
       color: #fff;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn-primary:hover {
+    .btn-main:hover {
       opacity: 0.92;
-      transform: translateY(-1px);
     }
 
-    .stats-row {
+    .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    @media (max-width: 600px) {
-      .stats-row {
+    @media (max-width: 620px) {
+      .metrics {
         grid-template-columns: 1fr;
       }
     }
 
-    .stat-box {
-      background: var(--card-2);
+    .metric {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 12px;
       text-align: center;
     }
 
-    .stat-box span {
+    .metric span {
       display: block;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       margin-bottom: 4px;
     }
 
-    .stat-box strong {
-      font-size: 1.4rem;
-      color: var(--accent);
+    .metric strong {
+      font-size: 1.3rem;
+      color: var(--neon);
     }
 
-    .zodiac-box {
-      background: linear-gradient(145deg, #1b2130, #131722);
-      border: 1px solid #303a50;
-      border-radius: 16px;
-      padding: 20px;
-      margin-top: 14px;
+    .zodiac-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
     }
 
-    .zodiac-header {
+    .zodiac-head {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .zodiac-icon {
-      width: 62px;
-      height: 62px;
-      border-radius: 16px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
+    .zodiac-symbol {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--neon-glow);
+      border: 1px solid var(--neon);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
+      font-size: 1.8rem;
       flex-shrink: 0;
     }
 
-    .zodiac-title h2 {
-      margin: 0 0 4px;
-      font-size: 1.2rem;
-      color: #fff;
+    .zodiac-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
     }
 
-    .zodiac-title small {
-      color: var(--accent);
+    .zodiac-head small {
+      color: var(--neon);
       font-weight: 600;
     }
 
-    .zodiac-paragraph {
+    .zodiac-bio {
+      margin: 0 0 14px;
       line-height: 1.9;
-      font-size: 1.02rem;
-      color: #e2e8f0;
-      background: rgba(11, 13, 18, 0.45);
-      padding: 16px;
-      border-radius: 12px;
-      border-right: 4px solid var(--accent);
-      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(7, 7, 9, 0.55);
+      border-right: 3px solid var(--neon);
+      color: #f3f4f6;
+      font-size: 0.98rem;
     }
 
-    .share-bar {
+    .share-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
-    .share-buttons {
+    .share-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
 
     .btn-share {
-      background: var(--card-2);
-      border: 1px solid var(--accent);
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--neon);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
       font-weight: 600;
-      transition: background 0.15s ease;
+      cursor: pointer;
     }
 
     .btn-share:hover {
-      background: var(--accent);
+      background: var(--neon);
+      color: #fff;
     }
 
-    .toast {
+    .notice {
       margin-top: 12px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid var(--success);
-      color: #86efac;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       display: none;
+    }
+
+    .notice.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--ok);
+      color: #86efac;
+    }
+
+    .notice.err {
+      display: block;
+      background: rgba(255, 85, 0, 0.14);
+      border: 1px solid var(--neon);
+      color: #ffb38a;
     }
 
     .hidden {
@@ -258,549 +292,364 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
         <h1>حاسبة الجُمّل والأبراج</h1>
-        <small style="color: var(--muted);">حساب أبجد هوز الدقيق واستخراج البرج والسمات</small>
+        <small>صفحة مستقلة — نظام نقاط موحّد ومهام</small>
       </div>
-      <div class="points-badge">رصيدك: <span id="userPoints">0</span> نقطة</div>
-    </header>
+      <div class="points-pill">النقاط: <span id="pointsVal">25</span></div>
+    </div>
 
     <div class="card">
-      <div class="grid-inputs">
+      <div style="font-weight: 700; font-size: 0.95rem;">المهام وكسب النقاط</div>
+      <div class="tasks-bar">
+        <button class="btn-task" onclick="claimDailyReward()">مكافأة دخول يومي (+15)</button>
+        <button class="btn-task" onclick="inviteFriendReward()">دعوة صديق (+50)</button>
+        <button class="btn-task" onclick="watchDirectLinkReward()">إعلان Direct Link (+20)</button>
+      </div>
+      <div id="statusMsg" class="notice"></div>
+    </div>
+
+    <div class="card">
+      <div class="form-grid">
         <div>
-          <label for="nameInput">أدخل الاسم أو العبارة</label>
-          <input type="text" id="nameInput" placeholder="مثال: سعد" />
+          <label for="inputText">الاسم أو النص</label>
+          <input type="text" id="inputText" placeholder="أدخل الاسم أو الكلمة..." />
         </div>
         <div>
-          <label for="zodiacType">نظام البرج</label>
-          <select id="zodiacType">
-            <option value="western">البرج الفلكي (12 برجاً)</option>
-            <option value="chinese">البرج الصيني (12 رمزاً)</option>
-            <option value="numerology">البرج الرقمي (المسار والسمات)</option>
+          <label for="zodiacSystem">نوع البرج</label>
+          <select id="zodiacSystem">
+            <option value="western">البرج الفلكي</option>
+            <option value="chinese">البرج الصيني</option>
+            <option value="numerology">البرج الرقمي</option>
           </select>
         </div>
       </div>
 
-      <div class="grid-inputs">
+      <div class="form-grid">
         <div>
-          <label for="birthInput">تاريخ الميلاد (اختياري — إذا تُرك فارغاً يُستخرج البرج من حساب الجُمّل)</label>
-          <input type="date" id="birthInput" />
+          <label for="birthDate">تاريخ الميلاد (اختياري)</label>
+          <input type="date" id="birthDate" />
         </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="btn-primary" onclick="calculateAll()">احسب الجُمّل واستخرج البرج</button>
+        <div style="display: flex; align-items: flex-end;">
+          <button class="btn-main" onclick="runCalculation()">احسب واستخرج البرج (تكلفة: 5 نقاط)</button>
         </div>
       </div>
     </div>
 
-    <div id="resultSection" class="card hidden">
-      <div class="stats-row">
-        <div class="stat-box">
+    <div id="outputCard" class="card hidden">
+      <div class="metrics">
+        <div class="metric">
           <span>مجموع الجُمّل (أبجد هوز)</span>
-          <strong id="abjadTotal">0</strong>
+          <strong id="totalOut">0</strong>
         </div>
-        <div class="stat-box">
+        <div class="metric">
           <span>التبسيط والرقم المميز</span>
-          <strong id="simplifiedNum">0</strong>
+          <strong id="simpOut">0</strong>
         </div>
-        <div class="stat-box">
-          <span>عدد الحروف المحتسبة</span>
-          <strong id="lettersCount">0</strong>
+        <div class="metric">
+          <span>عدد الحروف</span>
+          <strong id="countOut">0</strong>
         </div>
       </div>
 
-      <div class="zodiac-box">
-        <div class="zodiac-header">
-          <div class="zodiac-icon" id="zodiacIcon">♈</div>
-          <div class="zodiac-title">
-            <h2 id="zodiacName">البرج</h2>
-            <small id="zodiacSubtitle">تصنيف البرج</small>
+      <div class="zodiac-card">
+        <div class="zodiac-head">
+          <div class="zodiac-symbol" id="zIcon">♈</div>
+          <div>
+            <h2 id="zTitle">اسم البرج</h2>
+            <small id="zSub">التصنيف</small>
           </div>
         </div>
 
-        <p class="zodiac-paragraph" id="zodiacParagraph"></p>
+        <p id="zBio" class="zodiac-bio"></p>
 
-        <div class="share-bar">
-          <span style="color: #9aa4b2; font-size: 0.9rem;">
-            شارك نتيجتك على أي موقع واحصل على <strong style="color: var(--accent);">+25 نقطة</strong> فوراً:
+        <div class="share-row">
+          <span style="color: var(--muted); font-size: 0.88rem;">
+            شارك النتيجة على أي موقع واحصل على <strong style="color: var(--neon);">+25 نقطة</strong>:
           </span>
-          <div class="share-buttons">
-            <button class="btn-share" onclick="shareResult('native')">مشاركة سريعة</button>
-            <button class="btn-share" onclick="shareResult('whatsapp')">واتساب</button>
-            <button class="btn-share" onclick="shareResult('x')">منصة X</button>
-            <button class="btn-share" onclick="shareResult('copy')">نسخ الرابط</button>
+          <div class="share-actions">
+            <button class="btn-share" onclick="shareNow('native')">مشاركة</button>
+            <button class="btn-share" onclick="shareNow('whatsapp')">واتساب</button>
+            <button class="btn-share" onclick="shareNow('x')">X</button>
+            <button class="btn-share" onclick="shareNow('copy')">نسخ الرابط</button>
           </div>
         </div>
-        <div id="shareToast" class="toast"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const ABJAD_MAP = {
+    const ABJAD = {
       'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ء': 1, 'ؤ': 1, 'ئ': 1, 'ى': 1,
       'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ز': 7, 'ح': 8, 'ط': 9,
       'ي': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
       'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
     };
 
-    const WESTERN_ZODIACS = [
-      {
-        name: "برج الحمل", icon: "♈",
-        traits: "شخصية قيادية، مبادرة، جريئة، وتحب خوض التحديات بروح متجددة",
-        pros: "الشجاعة، الصراحة، الحماس العالي، وسرعة اتخاذ القرار",
-        cons: "التسرع أحياناً، نفاد الصبر، والعناد عند النقاش",
-        day: "الثلاثاء", planet: "المريخ", stone: "الماس والياقوت الأحمر", favNum: "9"
-      },
-      {
-        name: "برج الثور", icon: "♉",
-        traits: "شخصية هادئة، عملية، ثابتة الخطى، وتقدّر الجمال والاستقرار",
-        pros: "الإخلاص، الصبر الطويل، الموثوقية، والقدرة على الإنجاز المستمر",
-        cons: "التمسك بالرأي، بطء التكيف مع التغييرات المفاجئة",
-        day: "الجمعة", planet: "الزهرة", stone: "الزمرد", favNum: "6"
-      },
-      {
-        name: "برج الجوزاء", icon: "♊",
-        traits: "شخصية ذكية، اجتماعية، فضولية، وسريعة البديهة والتواصل",
-        pros: "المرونة الفكرية، اللباقة، وحب التعلم والتجديد",
-        cons: "التشتت بين أكثر من هدف والتردد في الحسم",
-        day: "الأربعاء", planet: "عطارد", stone: "العقيق اليماني", favNum: "5"
-      },
-      {
-        name: "برج السرطان", icon: "♋",
-        traits: "شخصية حدسية، حنونة، عميقة المشاعر، ومرتبطة بالعائلة والجذور",
-        pros: "الوفاء، التعاطف، قوة الحدس، وحماية المقربين",
-        cons: "الحساسية المفرطة وتقلب المزاج أحياناً",
-        day: "الإثنين", planet: "القمر", stone: "اللؤلؤ وحجر القمر", favNum: "2"
-      },
-      {
-        name: "برج الأسد", icon: "♌",
-        traits: "شخصية واثقة، كريمة، ذات حضور لافت وطموح قيادي",
-        pros: "الكرم، الشهامة، الثقة بالنفس، والقدرة على إلهام الآخرين",
-        cons: "حب الظهور وحساسية الكبرياء عند النقد",
-        day: "الأحد", planet: "الشمس", stone: "الزبرجد والياقوت", favNum: "1"
-      },
-      {
-        name: "برج العذراء", icon: "♍",
-        traits: "شخصية تحليلية، دقيقة، منظمة، وتبحث عن الإتقان في التفاصيل",
-        pros: "الدقة، الذكاء العملي، الإخلاص في العمل، وحب المساعدة",
-        cons: "القلق الزائد والنقد الدقيق للذات والآخرين",
-        day: "الأربعاء", planet: "عطارد", stone: "العقيق واليشم", favNum: "5"
-      },
-      {
-        name: "برج الميزان", icon: "♎",
-        traits: "شخصية دبلوماسية، متوازنة، محبة للعدل والانسجام والذوق الرفيع",
-        pros: "العدل، اللطف، القدرة على حل الخلافات، والجاذبية الاجتماعية",
-        cons: "التردد في اتخاذ القرارات المصيرية وتجنب المواجهة",
-        day: "الجمعة", planet: "الزهرة", stone: "الأوبال واللازورد", favNum: "6"
-      },
-      {
-        name: "برج العقرب", icon: "♏",
-        traits: "شخصية عميقة، كتومة، قوية الإرادة، وتتمتع ببصيرة نافذة",
-        pros: "التركيز العالي، الوفاء المطلق، الشجاعة، والقدرة على التجدد",
-        cons: "الغيرة، الكتمان الشديد، وصعوبة النسيان",
-        day: "الثلاثاء", planet: "بلوتو والمريخ", stone: "التوباز والمرجان", favNum: "8"
-      },
-      {
-        name: "برج القوس", icon: "♐",
-        traits: "شخصية متفائلة، حرة، محبة للمعرفة والسفر واكتشاف الآفاق",
-        pros: "التفاؤل، الصدق، روح المغامرة، وسعة الأفق",
-        cons: "الصراحة الجارحة أحياناً وعدم الالتزام بالروتين",
-        day: "الخميس", planet: "المشتري", stone: "الفيروز", favNum: "3"
-      },
-      {
-        name: "برج الجدي", icon: "♑",
-        traits: "شخصية مسؤولة، طموحة، منضبطة، وتبني نجاحها خطوة بخطوة",
-        pros: "الجدية، الصبر، الحكمة العملية، والقدرة على تحمل المسؤولية",
-        cons: "الصرامة الزائدة والانشغال المفرط بالعمل",
-        day: "السبت", planet: "زحل", stone: "العقيق الأسود", favNum: "8"
-      },
-      {
-        name: "برج الدلو", icon: "♒",
-        traits: "شخصية مستقلة، مبتكرة، إنسانية، وتفكر خارج الصندوق",
-        pros: "الإبداع، الأصالة، حب الخير للجميع، والذكاء التحليلي",
-        cons: "العناد الفكري والابتعاد العاطفي أحياناً",
-        day: "السبت", planet: "أورانوس وزحل", stone: "الجمشت", favNum: "4"
-      },
-      {
-        name: "برج الحوت", icon: "♓",
-        traits: "شخصية حالمة، فنانة، رحيمة، وذات خيال واسع وحدس روحي",
-        pros: "الطيبة، الإبداع الفني، المرونة، والقدرة على استيعاب الآخرين",
-        cons: "الهروب من الواقع أحياناً والتأثر السريع بمحيطه",
-        day: "الخميس", planet: "نبتون والمشتري", stone: "الزبرجد الأزرق", favNum: "7"
-      }
+    const WESTERN = [
+      { name: "برج الحمل", icon: "♈", traits: "قيادي ومبادر وجريء", pros: "الشجاعة وسرعة الحسم والصدق", cons: "التسرع ونفاد الصبر", day: "الثلاثاء", planet: "المريخ", stone: "الماس", num: "9" },
+      { name: "برج الثور", icon: "♉", traits: "هادئ وثابت وعملي", pros: "الإخلاص والصبر والاعتمادية", cons: "العناد ومقاومة التغيير", day: "الجمعة", planet: "الزهرة", stone: "الزمرد", num: "6" },
+      { name: "برج الجوزاء", icon: "♊", traits: "ذكي ومتواصل وسريع البديهة", pros: "المرونة وحب المعرفة واللباقة", cons: "التشتت والتردد", day: "الأربعاء", planet: "عطارد", stone: "العقيق", num: "5" },
+      { name: "برج السرطان", icon: "♋", traits: "حدسي وعاطفي ومرتبط بالجذور", pros: "الوفاء والحنان وقوة الحدس", cons: "الحساسية الزائدة وتقلب المزاج", day: "الإثنين", planet: "القمر", stone: "اللؤلؤ", num: "2" },
+      { name: "برج الأسد", icon: "♌", traits: "واثق وكريم وذو حضور قوي", pros: "الكرم والشهامة والطموح", cons: "حب الظهور وحساسية الكبرياء", day: "الأحد", planet: "الشمس", stone: "الياقوت", num: "1" },
+      { name: "برج العذراء", icon: "♍", traits: "تحليلي ودقيق ومنظم", pros: "الإتقان والذكاء العملي والخدمة", cons: "القلق وكثرة التدقيق", day: "الأربعاء", planet: "عطارد", stone: "اليشم", num: "5" },
+      { name: "برج الميزان", icon: "♎", traits: "دبلوماسي ومتوازن ومحب للعدل", pros: "الإنصاف واللطف وحسن الذوق", cons: "التردد وتجنب المواجهة", day: "الجمعة", planet: "الزهرة", stone: "الأوبال", num: "6" },
+      { name: "برج العقرب", icon: "♏", traits: "عميق وقوي الإرادة وبصير", pros: "التركيز والوفاء والصلابة", cons: "الكتمان والغيرة الشديدة", day: "الثلاثاء", planet: "بلوتو", stone: "التوباز", num: "8" },
+      { name: "برج القوس", icon: "♐", traits: "متفائل وحر ومحب للاستكشاف", pros: "الروح الإيجابية والصدق وسعة الأفق", cons: "الصراحة الحادة وعدم الالتزام بالروتين", day: "الخميس", planet: "المشتري", stone: "الفيروز", num: "3" },
+      { name: "برج الجدي", icon: "♑", traits: "منضبط وطموح ومسؤول", pros: "الصبر والجدية وبناء النجاح", cons: "الصرامة والانشغال الدائم بالعمل", day: "السبت", planet: "زحل", stone: "العقيق الأسود", num: "8" },
+      { name: "برج الدلو", icon: "♒", traits: "مستقل ومبتكر وإنساني", pros: "الإبداع والأصالة وحب الخير", cons: "العناد الفكري والابتعاد العاطفي", day: "السبت", planet: "أورانوس", stone: "الجمشت", num: "4" },
+      { name: "برج الحوت", icon: "♓", traits: "حالم ورحيم وذو خيال واسع", pros: "الطيبة والإبداع والحدس الروحي", cons: "الشرود والتأثر السريع بالمحيط", day: "الخميس", planet: "نبتون", stone: "الزبرجد الأزرق", num: "7" }
     ];
 
-    const CHINESE_ZODIACS = [
-      {
-        name: "برج الفأر (الصيني)", icon: "🐀",
-        traits: "سريع البديهة، واسع الحيلة، اجتماعي، ويجيد اقتناص الفرص",
-        pros: "الذكاء العملي، التكيف السريع، والقدرة على التخطيط",
-        cons: "القلق الزائد والحذر المفرط أحياناً",
-        day: "الأربعاء", planet: "عطارد", stone: "العقيق", favNum: "2"
-      },
-      {
-        name: "برج الثور (الصيني)", icon: "🐂",
-        traits: "صبور، مثابر، موثوق، ويعتمد على الجهد والعمل الدؤوب",
-        pros: "الثبات، الأمانة، والقدرة على التحمل",
-        cons: "العناد وصعوبة تغيير القناعات",
-        day: "السبت", planet: "زحل", stone: "الزمرد", favNum: "1"
-      },
-      {
-        name: "برج النمر (الصيني)", icon: "🐅",
-        traits: "شجاع، مغامر، واثق، ويتمتع بجاذبية قيادية طبيعية",
-        pros: "الجرأة، الحماس، والدفاع عن الحق",
-        cons: "الاندفاع وسرعة الانفعال",
-        day: "الثلاثاء", planet: "المريخ", stone: "الياقوت", favNum: "3"
-      },
-      {
-        name: "برج الأرنب (الصيني)", icon: "🐇",
-        traits: "لطيف، حكيم، هادئ، ويميل إلى السلام والذوق الرفيع",
-        pros: "الدبلوماسية، اللباقة، والهدوء النفسي",
-        cons: "التردد وتجنب المواجهات الضرورية",
-        day: "الجمعة", planet: "الزهرة", stone: "اللؤلؤ", favNum: "4"
-      },
-      {
-        name: "برج التنين (الصيني)", icon: "🐉",
-        traits: "قوي الشخصية، طموح، ملهم، ويحمل طاقة إبداعية عالية",
-        pros: "الكاريزما، الكرم، والرؤية الكبيرة",
-        cons: "الاعتداد بالنفس وقلة الصبر مع التفاصيل",
-        day: "الأحد", planet: "الشمس", stone: "الجمشت", favNum: "6"
-      },
-      {
-        name: "برج الأفعى (الصيني)", icon: "🐍",
-        traits: "حكيم، عميق التفكير، هادئ، ويعتمد على الحدس والتحليل",
-        pros: "البصيرة، الأناقة الفكرية، وضبط النفس",
-        cons: "الكتمان والشك أحياناً",
-        day: "الإثنين", planet: "القمر", stone: "الأوبال", favNum: "8"
-      },
-      {
-        name: "برج الحصان (الصيني)", icon: "🐎",
-        traits: "نشيط، حر، متفائل، ويحب الحركة والاستقلالية",
-        pros: "الحيوية، الصراحة، وسرعة الإنجاز",
-        cons: "نفاد الصبر وصعوبة البقاء في مكان واحد",
-        day: "الخميس", planet: "المشتري", stone: "التوباز", favNum: "7"
-      },
-      {
-        name: "برج العنزة (الصيني)", icon: "🐐",
-        traits: "فنان، عطوف، مسالم، ويقدّر الجمال والعلاقات الدافئة",
-        pros: "الرقة، الإبداع، والتعاون",
-        cons: "الحساسية والتردد عند الضغوط",
-        day: "الإثنين", planet: "القمر", stone: "الزمرد", favNum: "2"
-      },
-      {
-        name: "برج القرد (الصيني)", icon: "🐒",
-        traits: "ذكي، مرح، مبتكر، ويجيد حل المشكلات بطرق غير تقليدية",
-        pros: "المرونة، الفطنة، وروح الدعابة",
-        cons: "الملل السريع وتشتت الاهتمامات",
-        day: "الأربعاء", planet: "عطارد", stone: "الزبرجد", favNum: "9"
-      },
-      {
-        name: "برج الديك (الصيني)", icon: "🐓",
-        traits: "منظم، صريح، دقيق الملاحظة، ويحب الوضوح والنظام",
-        pros: "الاجتهاد، الشجاعة في قول الحقيقة، والانضباط",
-        cons: "النقد المباشر والتمسك بالتفاصيل",
-        day: "الأحد", planet: "الشمس", stone: "السترين", favNum: "5"
-      },
-      {
-        name: "برج الكلب (الصيني)", icon: "🐕",
-        traits: "وفيّ، صادق، شهم، ويهتم بالعدالة وحماية من يحب",
-        pros: "الإخلاص، الأمانة، وروح المسؤولية",
-        cons: "القلق الزائد والحذر من الغرباء",
-        day: "السبت", planet: "زحل", stone: "الماس", favNum: "3"
-      },
-      {
-        name: "برج الخنزير (الصيني)", icon: "🐖",
-        traits: "كريم، متسامح، محب للحياة، ويتمتع بنية صافية وهدوء",
-        pros: "الكرم، الصدق، والقدرة على الاستمتاع بالبساطة",
-        cons: "الثقة الزائدة بالآخرين أحياناً",
-        day: "الخميس", planet: "المشتري", stone: "الفيروز", favNum: "8"
-      }
+    const CHINESE = [
+      { name: "الفأر (الصيني)", icon: "🐀", traits: "ذكي وسريع البديهة واجتماعي", pros: "الفطنة وحسن التخطيط", cons: "الحذر الزائد والقلق", day: "الأربعاء", planet: "عطارد", stone: "العقيق", num: "2" },
+      { name: "الثور (الصيني)", icon: "🐂", traits: "صبور ومثابر وموثوق", pros: "الثبات والعمل الدؤوب", cons: "العناد وصعوبة التراجع", day: "السبت", planet: "زحل", stone: "الزمرد", num: "1" },
+      { name: "النمر (الصيني)", icon: "🐅", traits: "شجاع ومغامر وقيادي", pros: "الجرأة والحماس والدفاع عن الحق", cons: "الاندفاع وسرعة الانفعال", day: "الثلاثاء", planet: "المريخ", stone: "الياقوت", num: "3" },
+      { name: "الأرنب (الصيني)", icon: "🐇", traits: "لطيف وحكيم وهادئ", pros: "الدبلوماسية والذوق والهدوء", cons: "التردد وتجنب الصدام", day: "الجمعة", planet: "الزهرة", stone: "اللؤلؤ", num: "4" },
+      { name: "التنين (الصيني)", icon: "🐉", traits: "قوي وطموح وملهم", pros: "الكاريزما والكرم والرؤية", cons: "الاعتداد بالنفس وقلة الصبر", day: "الأحد", planet: "الشمس", stone: "الجمشت", num: "6" },
+      { name: "الأفعى (الصيني)", icon: "🐍", traits: "حكيم ومتأمل وبصير", pros: "البصيرة وضبط النفس", cons: "الكتمان والشك", day: "الإثنين", planet: "القمر", stone: "الأوبال", num: "8" },
+      { name: "الحصان (الصيني)", icon: "🐎", traits: "نشيط وحر ومتفائل", pros: "الحيوية والانطلاق والصدق", cons: "نفاد الصبر وعدم الاستقرار", day: "الخميس", planet: "المشتري", stone: "التوباز", num: "7" },
+      { name: "العنزة (الصيني)", icon: "🐐", traits: "فنان وعطوف ومسالم", pros: "الرقة والإبداع والتعاون", cons: "الحساسية والتردد تحت الضغط", day: "الإثنين", planet: "القمر", stone: "الزمرد", num: "2" },
+      { name: "القرد (الصيني)", icon: "🐒", traits: "ذكي ومرح ومبتكر", pros: "المرونة وحل المشكلات بذكاء", cons: "الملل السريع وتشتت التركيز", day: "الأربعاء", planet: "عطارد", stone: "الزبرجد", num: "9" },
+      { name: "الديك (الصيني)", icon: "🐓", traits: "منظم وصريح ودقيق", pros: "الاجتهاد والوضوح والانضباط", cons: "النقد المباشر والتمسك بالتفاصيل", day: "الأحد", planet: "الشمس", stone: "السترين", num: "5" },
+      { name: "الكلب (الصيني)", icon: "🐕", traits: "وفيّ وصادق وشهم", pros: "الإخلاص والأمانة والمسؤولية", cons: "القلق والحذر الزائد", day: "السبت", planet: "زحل", stone: "الماس", num: "3" },
+      { name: "الخنزير (الصيني)", icon: "🐖", traits: "كريم ومتسامح ومحب للحياة", pros: "الكرم والصفاء والبساطة", cons: "الثقة الزائدة أحياناً", day: "الخميس", planet: "المشتري", stone: "الفيروز", num: "8" }
     ];
 
-    const NUMEROLOGY_ZODIACS = [
-      {
-        name: "برج البدايات والريادة (1)", icon: "☀️",
-        traits: "شخصية مستقلة، قيادية، صاحبة مبادرة ورؤية واضحة",
-        pros: "الابتكار، قوة الإرادة، والاعتماد على الذات",
-        cons: "الفردية الزائدة والعناد",
-        day: "الأحد", planet: "الشمس", stone: "الياقوت", favNum: "1"
-      },
-      {
-        name: "برج التناغم والحدس (2)", icon: "🌙",
-        traits: "شخصية متعاونة، دبلوماسية، مرهفة الحس وتجيد بناء الجسور",
-        pros: "اللطف، الذكاء العاطفي، والقدرة على التوفيق",
-        cons: "الحساسية والتردد",
-        day: "الإثنين", planet: "القمر", stone: "اللؤلؤ", favNum: "2"
-      },
-      {
-        name: "برج الإبداع والتعبير (3)", icon: "✨",
-        traits: "شخصية متفائلة، مبدعة، محبوبة، وتملك حضوراً فنياً ولفظياً",
-        pros: "البهجة، الإبداع، وسهولة التواصل",
-        cons: "تشتت الطاقة والمبالغة أحياناً",
-        day: "الخميس", planet: "المشتري", stone: "الفيروز", favNum: "3"
-      },
-      {
-        name: "برج البناء والنظام (4)", icon: "🏛️",
-        traits: "شخصية عملية، منظمة، صلبة، وتبني نجاحها على أسس متينة",
-        pros: "الانضباط، الصبر، والموثوقية",
-        cons: "الجمود وصعوبة تقبل التغيير المفاجئ",
-        day: "السبت", planet: "زحل", stone: "العقيق", favNum: "4"
-      },
-      {
-        name: "برج الحرية والتجدد (5)", icon: "🧭",
-        traits: "شخصية حيوية، فضولية، مرنة، وتحب الاستكشاف والتغيير",
-        pros: "التكيف، الذكاء السريع، وحب المعرفة",
-        cons: "الاندفاع وعدم الاستقرار على وتيرة واحدة",
-        day: "الأربعاء", planet: "عطارد", stone: "الزبرجد", favNum: "5"
-      },
-      {
-        name: "برج المسؤولية والجمال (6)", icon: "⚖️",
-        traits: "شخصية راعية، متوازنة، محبة للأسرة والجمال والعدالة",
-        pros: "الوفاء، الذوق الرفيع، وروح العطاء",
-        cons: "تحمل أعباء الآخرين فوق الطاقة",
-        day: "الجمعة", planet: "الزهرة", stone: "الزمرد", favNum: "6"
-      },
-      {
-        name: "برج الحكمة والتأمل (7)", icon: "🔮",
-        traits: "شخصية باحثة، عميقة، تحليلية، وتبحث عن جوهر الحقائق",
-        pros: "العمق الفكري، البصيرة، والهدوء",
-        cons: "العزلة والكتمان",
-        day: "الإثنين", planet: "نبتون", stone: "الجمشت", favNum: "7"
-      },
-      {
-        name: "برج القوة والإنجاز (8)", icon: "👑",
-        traits: "شخصية طموحة، تنفيذية، تملك قدرة عالية على الإدارة والتأثير",
-        pros: "الحسم، القوة التنظيمية، والطموح الكبير",
-        cons: "الصرامة والانشغال بالأهداف المادية",
-        day: "السبت", planet: "زحل", stone: "التوباز", favNum: "8"
-      },
-      {
-        name: "برج العطاء والاكتمال (9)", icon: "🌟",
-        traits: "شخصية إنسانية، واسعة الأفق، حكيمة، وتحب الخير العام",
-        pros: "الكرم، التسامح، والرؤية الشاملة",
-        cons: "المثالية الزائدة والتأثر العاطفي",
-        day: "الثلاثاء", planet: "المريخ", stone: "المرجان", favNum: "9"
-      },
-      {
-        name: "برج الإلهام المميز (11)", icon: "⚡",
-        traits: "شخصية استثنائية ذات حدس عالٍ ورؤية ملهمة وقدرة على التأثير الفكري",
-        pros: "الإلهام، البصيرة الحادة، والتميز الإبداعي",
-        cons: "التوتر العصبي والحساسية العالية",
-        day: "الإثنين", planet: "القمر وأورانوس", stone: "حجر القمر", favNum: "11"
-      },
-      {
-        name: "برج البناء الكبير المميز (22)", icon: "🌐",
-        traits: "شخصية قيادية تجمع بين الحلم الكبير والتنفيذ العملي المنظم",
-        pros: "القدرة على تحويل الأفكار الكبرى إلى واقع ملموس",
-        cons: "الضغط النفسي نتيجة السعي للكمال",
-        day: "السبت", planet: "زحل وأورانوس", stone: "اللازورد", favNum: "22"
-      },
-      {
-        name: "برج التوجيه والسمو المميز (33)", icon: "🕊️",
-        traits: "شخصية معطاءة، حكيمة، تملك طاقة عالية في التعليم والإرشاد وخدمة الآخرين",
-        pros: "الرحمة، الحكمة، والتأثير الإيجابي العميق",
-        cons: "نسيان الذات لصالح الآخرين",
-        day: "الجمعة", planet: "الزهرة ونبتون", stone: "الفيروز الملكي", favNum: "33"
-      }
+    const NUMEROLOGY = [
+      { name: "الريادة والبداية (1)", icon: "☀️", traits: "مستقل وقيادي ومبادر", pros: "الإرادة والابتكار والاعتماد على الذات", cons: "العناد والفردية", day: "الأحد", planet: "الشمس", stone: "الياقوت", num: "1" },
+      { name: "التناغم والحدس (2)", icon: "🌙", traits: "متعاون ودبلوماسي ومرهف الحس", pros: "الذكاء العاطفي والتوفيق واللطف", cons: "الحساسية والتردد", day: "الإثنين", planet: "القمر", stone: "اللؤلؤ", num: "2" },
+      { name: "الإبداع والتعبير (3)", icon: "✨", traits: "متفائل ومبدع ومحبوب", pros: "البهجة وسهولة التواصل والخيال", cons: "تشتت الطاقة", day: "الخميس", planet: "المشتري", stone: "الفيروز", num: "3" },
+      { name: "البناء والنظام (4)", icon: "🏛️", traits: "عملي ومنظم وصلب", pros: "الانضباط والصبر والموثوقية", cons: "الجمود أمام التغيير المفاجئ", day: "السبت", planet: "زحل", stone: "العقيق", num: "4" },
+      { name: "الحرية والتجدد (5)", icon: "🧭", traits: "حيوي وفضولي ومرن", pros: "سرعة التكيف وحب المعرفة", cons: "الاندفاع وتقلب المسار", day: "الأربعاء", planet: "عطارد", stone: "الزبرجد", num: "5" },
+      { name: "المسؤولية والجمال (6)", icon: "⚖️", traits: "متوازن وعطوف ومحب للعدل", pros: "الوفاء والذوق الرفيع والعطاء", cons: "تحمل أعباء إضافية", day: "الجمعة", planet: "الزهرة", stone: "الزمرد", num: "6" },
+      { name: "الحكمة والتأمل (7)", icon: "🔮", traits: "باحث وعميق وتحليلي", pros: "البصيرة والهدوء والعمق الفكري", cons: "العزلة والكتمان", day: "الإثنين", planet: "نبتون", stone: "الجمشت", num: "7" },
+      { name: "القوة والإنجاز (8)", icon: "👑", traits: "طموح وتنفيذي ومؤثر", pros: "الحسم والإدارة والقدرة على الإنجاز", cons: "الصرامة", day: "السبت", planet: "زحل", stone: "التوباز", num: "8" },
+      { name: "العطاء والاكتمال (9)", icon: "🌟", traits: "إنساني وحكيم وواسع الأفق", pros: "الكرم والتسامح والرؤية الشاملة", cons: "المثالية الزائدة", day: "الثلاثاء", planet: "المريخ", stone: "المرجان", num: "9" },
+      { name: "الإلهام المميز (11)", icon: "⚡", traits: "استثنائي ذو حدس عالٍ ورؤية ملهمة", pros: "الإلهام والبصيرة والتميز", cons: "التوتر والحساسية", day: "الإثنين", planet: "القمر وأورانوس", stone: "حجر القمر", num: "11" },
+      { name: "البناء الكبير المميز (22)", icon: "🌐", traits: "قيادي يجمع بين الرؤية والتنفيذ", pros: "تحويل الخطط الكبرى إلى واقع", cons: "الضغط الناتج عن السعي للكمال", day: "السبت", planet: "زحل وأورانوس", stone: "اللازورد", num: "22" },
+      { name: "السمو والتوجيه المميز (33)", icon: "🕊️", traits: "معطاء وحكيم وذو طاقة إرشادية عالية", pros: "الرحمة والحكمة والتأثير الإيجابي", cons: "إهمال الذات لصالح الآخرين", day: "الجمعة", planet: "الزهرة ونبتون", stone: "الفيروز الملكي", num: "33" }
     ];
 
-    let currentShareKey = "";
-    let currentShareText = "";
+    const POINTS_KEY = "unified_app_points_v1";
+    let lastShareKey = "";
+    let lastShareText = "";
 
-    function loadPoints() {
-      const pts = parseInt(localStorage.getItem("abjad_user_points") || "0", 10);
-      document.getElementById("userPoints").textContent = pts;
-      return pts;
+    function getPoints() {
+      if (localStorage.getItem(POINTS_KEY) === null) {
+        localStorage.setItem(POINTS_KEY, "25");
+      }
+      const val = parseInt(localStorage.getItem(POINTS_KEY), 10) || 0;
+      document.getElementById("pointsVal").textContent = val;
+      return val;
     }
 
-    function addPoints(amount) {
-      const current = loadPoints();
-      const updated = current + amount;
-      localStorage.setItem("abjad_user_points", updated);
-      document.getElementById("userPoints").textContent = updated;
-      return updated;
+    function setPoints(val) {
+      const safe = Math.max(0, val);
+      localStorage.setItem(POINTS_KEY, String(safe));
+      document.getElementById("pointsVal").textContent = safe;
+      return safe;
     }
 
-    function calculateAbjad(text) {
+    function showMsg(msg, isOk = true) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.className = "notice " + (isOk ? "ok" : "err");
+    }
+
+    function claimDailyReward() {
+      const today = new Date().toISOString().slice(0, 10);
+      const key = "daily_reward_" + today;
+      if (localStorage.getItem(key)) {
+        showMsg("لقد استلمت مكافأة الدخول اليومي مسبقاً اليوم.", false);
+        return;
+      }
+      localStorage.setItem(key, "1");
+      const next = setPoints(getPoints() + 15);
+      showMsg(`تمت إضافة +15 نقطة لمكافأة الدخول اليومي. رصيدك الآن: ${next} نقطة.`, true);
+    }
+
+    function inviteFriendReward() {
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=friend`;
+      navigator.clipboard?.writeText(inviteUrl).catch(() => {});
+      const next = setPoints(getPoints() + 50);
+      showMsg(`تم نسخ رابط الدعوة وإضافة +50 نقطة! رصيدك الآن: ${next} نقطة.`, true);
+    }
+
+    function watchDirectLinkReward() {
+      window.open("https://www.effectivegatecpm.com/", "_blank", "noopener,noreferrer");
+      const next = setPoints(getPoints() + 20);
+      showMsg(`شكراً لمشاهدة إعلان Direct Link! تمت إضافة +20 نقطة. رصيدك الآن: ${next} نقطة.`, true);
+    }
+
+    function calcAbjad(str) {
       let total = 0;
       let count = 0;
-      const chars = Array.from(text.trim());
-
-      for (let i = 0; i < chars.length; i++) {
-        const ch = chars[i];
-        if (ch === 'ّ') {
-          // الشدة تضاعف قيمة الحرف السابق
+      const arr = Array.from(str.trim());
+      for (let i = 0; i < arr.length; i++) {
+        const c = arr[i];
+        if (c === "ّ") {
           for (let j = i - 1; j >= 0; j--) {
-            if (ABJAD_MAP[chars[j]]) {
-              total += ABJAD_MAP[chars[j]];
+            if (ABJAD[arr[j]]) {
+              total += ABJAD[arr[j]];
               break;
             }
           }
-        } else if (ABJAD_MAP[ch]) {
-          total += ABJAD_MAP[ch];
+        } else if (ABJAD[c]) {
+          total += ABJAD[c];
           count++;
         }
       }
       return { total, count };
     }
 
-    function simplifyWithMasters(num) {
-      if (num <= 0) return { display: "0", master: 0, base: 1 };
-      let n = num;
-      let foundMaster = null;
-
-      while (n > 9) {
-        if (n === 11 || n === 22 || n === 33) {
-          foundMaster = n;
+    function simplifyNum(n) {
+      if (n <= 0) return { label: "0", master: null, base: 1 };
+      let cur = n;
+      let master = null;
+      while (cur > 9) {
+        if (cur === 11 || cur === 22 || cur === 33) {
+          master = cur;
           break;
         }
-        n = String(n).split("").reduce((acc, d) => acc + parseInt(d, 10), 0);
+        cur = String(cur).split("").reduce((s, d) => s + parseInt(d, 10), 0);
       }
-
-      let base = n;
+      let base = cur;
       while (base > 9) {
-        base = String(base).split("").reduce((acc, d) => acc + parseInt(d, 10), 0);
+        base = String(base).split("").reduce((s, d) => s + parseInt(d, 10), 0);
       }
-
-      if (foundMaster) {
-        return { display: `${foundMaster} (مميز) ← ${base}`, master: foundMaster, base };
-      }
-      return { display: `${base}`, master: base, base };
+      return {
+        label: master ? `${master} (مميز) / ${base}` : `${base}`,
+        master,
+        base
+      };
     }
 
-    function getWesternFromDate(dateStr) {
+    function westernByDate(dateStr) {
       const d = new Date(dateStr);
       const day = d.getUTCDate();
-      const month = d.getUTCMonth() + 1;
-
-      if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return WESTERN_ZODIACS[0];
-      if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return WESTERN_ZODIACS[1];
-      if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return WESTERN_ZODIACS[2];
-      if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return WESTERN_ZODIACS[3];
-      if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return WESTERN_ZODIACS[4];
-      if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return WESTERN_ZODIACS[5];
-      if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return WESTERN_ZODIACS[6];
-      if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return WESTERN_ZODIACS[7];
-      if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return WESTERN_ZODIACS[8];
-      if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return WESTERN_ZODIACS[9];
-      if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return WESTERN_ZODIACS[10];
-      return WESTERN_ZODIACS[11];
+      const m = d.getUTCMonth() + 1;
+      if ((m === 3 && day >= 21) || (m === 4 && day <= 19)) return WESTERN[0];
+      if ((m === 4 && day >= 20) || (m === 5 && day <= 20)) return WESTERN[1];
+      if ((m === 5 && day >= 21) || (m === 6 && day <= 20)) return WESTERN[2];
+      if ((m === 6 && day >= 21) || (m === 7 && day <= 22)) return WESTERN[3];
+      if ((m === 7 && day >= 23) || (m === 8 && day <= 22)) return WESTERN[4];
+      if ((m === 8 && day >= 23) || (m === 9 && day <= 22)) return WESTERN[5];
+      if ((m === 9 && day >= 23) || (m === 10 && day <= 22)) return WESTERN[6];
+      if ((m === 10 && day >= 23) || (m === 11 && day <= 21)) return WESTERN[7];
+      if ((m === 11 && day >= 22) || (m === 12 && day <= 21)) return WESTERN[8];
+      if ((m === 12 && day >= 22) || (m === 1 && day <= 19)) return WESTERN[9];
+      if ((m === 1 && day >= 20) || (m === 2 && day <= 18)) return WESTERN[10];
+      return WESTERN[11];
     }
 
-    function getChineseFromDate(dateStr) {
-      const year = new Date(dateStr).getUTCFullYear();
-      const idx = ((year - 1900) % 12 + 12) % 12;
-      return CHINESE_ZODIACS[idx];
+    function chineseByDate(dateStr) {
+      const yr = new Date(dateStr).getUTCFullYear();
+      const idx = ((yr - 1900) % 12 + 12) % 12;
+      return CHINESE[idx];
     }
 
-    function calculateAll() {
-      const nameVal = document.getElementById("nameInput").value.trim();
-      const type = document.getElementById("zodiacType").value;
-      const birthVal = document.getElementById("birthInput").value;
+    function runCalculation() {
+      const text = document.getElementById("inputText").value.trim();
+      const sys = document.getElementById("zodiacSystem").value;
+      const bDate = document.getElementById("birthDate").value;
 
-      if (!nameVal) {
-        alert("يرجى إدخال الاسم أو العبارة أولاً.");
+      if (!text) {
+        showMsg("يرجى إدخال الاسم أو النص أولاً.", false);
         return;
       }
 
-      const { total, count } = calculateAbjad(nameVal);
+      const { total, count } = calcAbjad(text);
       if (total === 0) {
-        alert("يرجى إدخال حروف عربية صالحة للحساب.");
+        showMsg("يرجى إدخال حروف عربية صالحة للحساب.", false);
         return;
       }
 
-      const simp = simplifyWithMasters(total);
-      document.getElementById("abjadTotal").textContent = total;
-      document.getElementById("simplifiedNum").textContent = simp.display;
-      document.getElementById("lettersCount").textContent = count;
+      const currentPts = getPoints();
+      if (currentPts < 5) {
+        showMsg("رصيدك أقل من 5 نقاط. نفّذ مهمة أو شارك لكسب النقاط.", false);
+        return;
+      }
 
-      let zodiacObj;
-      let subtitle = "";
+      const afterDeduct = setPoints(currentPts - 5);
+      const simp = simplifyNum(total);
 
-      if (type === "western") {
-        if (birthVal) {
-          zodiacObj = getWesternFromDate(birthVal);
-          subtitle = "البرج الفلكي حسب تاريخ الميلاد";
-        } else {
-          zodiacObj = WESTERN_ZODIACS[(total - 1) % 12];
-          subtitle = "البرج الفلكي المستخرج من حساب الجُمّل";
-        }
-      } else if (type === "chinese") {
-        if (birthVal) {
-          zodiacObj = getChineseFromDate(birthVal);
-          subtitle = "البرج الصيني حسب سنة الميلاد";
-        } else {
-          zodiacObj = CHINESE_ZODIACS[(total - 1) % 12];
-          subtitle = "البرج الصيني المستخرج من حساب الجُمّل";
-        }
+      let item;
+      let subLabel = "";
+
+      if (sys === "western") {
+        item = bDate ? westernByDate(bDate) : WESTERN[(total - 1) % 12];
+        subLabel = bDate ? "برج فلكي (حسب تاريخ الميلاد)" : "برج فلكي (مستخرج من الجُمّل)";
+      } else if (sys === "chinese") {
+        item = bDate ? chineseByDate(bDate) : CHINESE[(total - 1) % 12];
+        subLabel = bDate ? "برج صيني (حسب سنة الميلاد)" : "برج صيني (مستخرج من الجُمّل)";
       } else {
-        if (simp.master === 11) zodiacObj = NUMEROLOGY_ZODIACS[9];
-        else if (simp.master === 22) zodiacObj = NUMEROLOGY_ZODIACS[10];
-        else if (simp.master === 33) zodiacObj = NUMEROLOGY_ZODIACS[11];
-        else zodiacObj = NUMEROLOGY_ZODIACS[simp.base - 1];
-        subtitle = "البرج الرقمي وفق التبسيط والأرقام المميزة";
+        if (simp.master === 11) item = NUMEROLOGY[9];
+        else if (simp.master === 22) item = NUMEROLOGY[10];
+        else if (simp.master === 33) item = NUMEROLOGY[11];
+        else item = NUMEROLOGY[simp.base - 1];
+        subLabel = "برج رقمي (التبسيط والأرقام المميزة)";
       }
 
-      document.getElementById("zodiacIcon").textContent = zodiacObj.icon;
-      document.getElementById("zodiacName").textContent = zodiacObj.name;
-      document.getElementById("zodiacSubtitle").textContent = subtitle;
+      document.getElementById("totalOut").textContent = total;
+      document.getElementById("simpOut").textContent = simp.label;
+      document.getElementById("countOut").textContent = count;
 
-      const paragraph =
-        `يمتاز صاحب «${nameVal}» بطاقة ${zodiacObj.name} (${zodiacObj.icon})، حيث تتجلى صفاته العامة في كونه ${zodiacObj.traits}. ` +
-        `ومن أبرز إيجابياته ${zodiacObj.pros}، بينما تتمثل أبرز سلبياته التي يُنصح بالانتباه إليها في ${zodiacObj.cons}. ` +
-        `ويُعدّ يوم ${zodiacObj.day} هو يومه المفضل، وكوكبه الحاكم هو ${zodiacObj.planet}، أما حجره المفضل فهو ${zodiacObj.stone}، ورقمه المفضل هو (${zodiacObj.favNum}).`;
+      document.getElementById("zIcon").textContent = item.icon;
+      document.getElementById("zTitle").textContent = item.name;
+      document.getElementById("zSub").textContent = subLabel;
 
-      document.getElementById("zodiacParagraph").textContent = paragraph;
-      document.getElementById("resultSection").classList.remove("hidden");
-      document.getElementById("shareToast").style.display = "none";
+      const bio =
+        `يتميّز حساب «${text}» بانتمائه إلى ${item.name} (${item.icon})، حيث تتجلى صفاته العامة في أنه ${item.traits}. ` +
+        `ومن أبرز إيجابياته ${item.pros}، بينما من أبرز سلبياته ${item.cons}. ` +
+        `ويُعدّ يوم ${item.day} هو يومه المفضل، وكوكبه هو ${item.planet}، وحجره المفضل هو ${item.stone}، ورقمه المفضل هو (${item.num}).`;
 
-      currentShareKey = `shared_${nameVal}_${type}_${total}`;
-      currentShareText = `نتيجتي في حاسبة الجُمّل والأبراج لاسم (${nameVal}) = ${total} | ${zodiacObj.name} ${zodiacObj.icon}\n${paragraph}`;
+      document.getElementById("zBio").textContent = bio;
+      document.getElementById("outputCard").classList.remove("hidden");
+
+      lastShareKey = `share_${text}_${sys}_${total}`;
+      lastShareText = `حساب الجُمّل لـ (${text}) = ${total} | ${item.name} ${item.icon}\n${bio}`;
+      showMsg(`تم الحساب وخصم 5 نقاط. رصيدك الحالي: ${afterDeduct} نقطة.`, true);
     }
 
-    function rewardSharePoints() {
-      const toast = document.getElementById("shareToast");
-      const alreadyRewarded = sessionStorage.getItem(currentShareKey);
-
-      if (!alreadyRewarded) {
-        sessionStorage.setItem(currentShareKey, "1");
-        const newTotal = addPoints(25);
-        toast.textContent = `تمت المشاركة بنجاح! حصلت على +25 نقطة (رصيدك الحالي: ${newTotal} نقطة).`;
+    function grantSharePoints() {
+      if (!lastShareKey) return;
+      if (!sessionStorage.getItem(lastShareKey)) {
+        sessionStorage.setItem(lastShareKey, "1");
+        const next = setPoints(getPoints() + 25);
+        showMsg(`تمت المشاركة وحصلت على +25 نقطة! رصيدك الآن: ${next} نقطة.`, true);
       } else {
-        toast.textContent = "تمت مشاركة هذه النتيجة! (تم احتساب الـ 25 نقطة لهذه النتيجة مسبقاً).";
-      }
-      toast.style.display = "block";
-    }
-
-    async function shareResult(platform) {
-      const url = window.location.href;
-      const fullMessage = `${currentShareText}\nجرّب حسابك الآن: ${url}`;
-
-      if (platform === "native") {
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: "حاسبة الجُمّل والأبراج", text: currentShareText, url });
-            rewardSharePoints();
-          } catch (e) {}
-        } else {
-          await navigator.clipboard.writeText(fullMessage);
-          rewardSharePoints();
-        }
-      } else if (platform === "whatsapp") {
-        window.open(`https://wa.me/?text=${encodeURIComponent(fullMessage)}`, "_blank");
-        rewardSharePoints();
-      } else if (platform === "x") {
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(currentShareText)}&url=${encodeURIComponent(url)}`, "_blank");
-        rewardSharePoints();
-      } else if (platform === "copy") {
-        await navigator.clipboard.writeText(fullMessage);
-        rewardSharePoints();
+        showMsg("تمت مشاركة هذه النتيجة مسبقاً (تم احتساب +25 نقطة لها سابقاً).", true);
       }
     }
 
-    loadPoints();
+    async function shareNow(channel) {
+      const pageUrl = window.location.href;
+      const payload = `${lastShareText}\n${pageUrl}`;
+
+      if (channel === "native" && navigator.share) {
+        try {
+          await navigator.share({ title: "حاسبة الجُمّل والأبراج", text: lastShareText, url: pageUrl });
+          grantSharePoints();
+        } catch (e) {}
+        return;
+      }
+
+      if (channel === "whatsapp") {
+        window.open(`https://wa.me/?text=${encodeURIComponent(payload)}`, "_blank", "noopener,noreferrer");
+        grantSharePoints();
+      } else if (channel === "x") {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(lastShareText)}&url=${encodeURIComponent(pageUrl)}`, "_blank", "noopener,noreferrer");
+        grantSharePoints();
+      } else {
+        await navigator.clipboard?.writeText(payload).catch(() => {});
+        grantSharePoints();
+      }
+    }
+
+    getPoints();
   </script>
 </body>
 </html>
