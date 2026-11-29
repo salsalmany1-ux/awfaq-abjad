@@ -406,9 +406,9 @@
       <section class="card">
         <div class="card-title">مركز النقاط والمكافآت</div>
         <div class="actions-row">
-          <button class="btn secondary" id="dailyBonusBtn" type="button">مكافأة الدخول اليومي</button>
-          <button class="btn secondary" id="shareResultBtn" type="button">مشاركة النتيجة (+25 نقطة)</button>
-          <button class="btn secondary" id="copyInviteBtn" type="button">نسخ رابط دعوة صديق (+50 نقطة)</button>
+          <button class="btn secondary" id="dailyBonusBtn" type="button" onclick="handleDailyBonus()">مكافأة الدخول اليومي</button>
+          <button class="btn secondary" id="shareResultBtn" type="button" onclick="handleShareResult()">مشاركة النتيجة (+25 نقطة)</button>
+          <button class="btn secondary" id="copyInviteBtn" type="button" onclick="handleCopyInvite()">نسخ رابط دعوة صديق (+50 نقطة)</button>
         </div>
         <div class="muted-note" id="dailyCycleInfo"></div>
         <div class="toast" id="systemToast"></div>
@@ -419,7 +419,7 @@
         <label for="abjadInput">أدخل النص أو الاسم أو العبارة (يتم احتساب الحروف فقط)</label>
         <input type="text" id="abjadInput" placeholder="مثال: نور الحكمة" />
         <div class="actions-row">
-          <button class="btn" id="calcAbjadBtn" type="button">تنفيذ الحساب (10 نقاط)</button>
+          <button class="btn" id="calcAbjadBtn" type="button" onclick="calculateAbjad()">تنفيذ الحساب (10 نقاط)</button>
         </div>
         <div id="abjadOutput"></div>
       </section>
@@ -488,7 +488,7 @@
         </div>
 
         <div class="actions-row">
-          <button class="btn" id="calcZodiacBtn" type="button">استخراج البرج (10 نقاط)</button>
+          <button class="btn" id="calcZodiacBtn" type="button" onclick="calculateZodiac()">استخراج البرج (10 نقاط)</button>
         </div>
         <div id="zodiacOutput"></div>
       </section>
@@ -515,6 +515,31 @@
     const AD_SCRIPT_BASE = "https://bicea.org/22";
     const STORAGE_KEY = "abjad_wafq_points_state_v1";
     const REF_CLAIMED_KEY = "abjad_wafq_ref_claimed_v1";
+
+    let memoryState = null;
+
+    function safeGetItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        try {
+          const m = document.cookie.match(new RegExp("(?:^|; )" + key.replace(/([.$?*|{}()[\]\\/+^])/g, "\\$1") + "=([^;]*)"));
+          return m ? decodeURIComponent(m[1]) : null;
+        } catch {
+          return null;
+        }
+      }
+    }
+
+    function safeSetItem(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch {
+        try {
+          document.cookie = `${key}=${encodeURIComponent(val)}; path=/; max-age=31536000`;
+        } catch {}
+      }
+    }
 
     function formatInsufficientPointsMessage(requiredPoints, currentPoints) {
       const needed = Math.max(0, requiredPoints - currentPoints);
@@ -867,15 +892,19 @@
       const daySel = document.getElementById("birthDaySelect");
       const yearSel = document.getElementById("birthYearSelect");
 
-      daySel.innerHTML = `<option value="">اختر اليوم</option>`;
-      for (let d = 1; d <= 31; d++) {
-        daySel.innerHTML += `<option value="${d}">${d}</option>`;
+      if (daySel) {
+        daySel.innerHTML = `<option value="">اختر اليوم</option>`;
+        for (let d = 1; d <= 31; d++) {
+          daySel.innerHTML += `<option value="${d}">${d}</option>`;
+        }
       }
 
-      const currentYear = new Date().getFullYear();
-      yearSel.innerHTML = `<option value="">اختر السنة</option>`;
-      for (let y = currentYear; y >= 1920; y--) {
-        yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+      if (yearSel) {
+        const currentYear = new Date().getFullYear();
+        yearSel.innerHTML = `<option value="">اختر السنة</option>`;
+        for (let y = currentYear; y >= 1920; y--) {
+          yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+        }
       }
     }
 
@@ -905,14 +934,15 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = safeGetItem(STORAGE_KEY);
         if (!raw) {
-          const fresh = getDefaultState();
+          const fresh = memoryState || getDefaultState();
+          memoryState = fresh;
           saveState(fresh);
           return fresh;
         }
         const parsed = JSON.parse(raw);
-        return {
+        const merged = {
           ...getDefaultState(),
           ...parsed,
           daily: {
@@ -921,15 +951,17 @@
           },
           adTimestamps: Array.isArray(parsed.adTimestamps) ? parsed.adTimestamps : []
         };
+        memoryState = merged;
+        return merged;
       } catch {
-        return getDefaultState();
+        memoryState = memoryState || getDefaultState();
+        return memoryState;
       }
     }
 
     function saveState(s) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-      } catch {}
+      memoryState = s;
+      safeSetItem(STORAGE_KEY, JSON.stringify(s));
     }
 
     let state = loadState();
@@ -945,7 +977,7 @@
 
     function pruneAdTimestamps() {
       const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
-      state.adTimestamps = state.adTimestamps.filter((ts) => ts >= oneDayAgo);
+      state.adTimestamps = (state.adTimestamps || []).filter((ts) => ts >= oneDayAgo);
     }
 
     function getAdCounts() {
@@ -971,51 +1003,62 @@
       pruneAdTimestamps();
       saveState(state);
 
-      document.getElementById("pointsDisplay").textContent = `النقاط: ${state.points}`;
+      const pointsEl = document.getElementById("pointsDisplay");
+      if (pointsEl) pointsEl.textContent = `النقاط: ${state.points}`;
 
       const { lastHour, last24h } = getAdCounts();
       const watchBtn = document.getElementById("watchAdBtn");
 
-      if (adRemainingSeconds > 0) {
-        watchBtn.disabled = true;
-        watchBtn.textContent = `انتظر ${adRemainingSeconds}ث`;
-      } else if (lastHour >= CONFIG.MAX_ADS_PER_HOUR || last24h >= CONFIG.MAX_ADS_PER_DAY) {
-        watchBtn.disabled = true;
-        watchBtn.textContent = "حد الإعلانات";
-      } else {
-        watchBtn.disabled = false;
-        watchBtn.textContent = `+${CONFIG.AD_REWARD} إعلان`;
+      if (watchBtn) {
+        if (adRemainingSeconds > 0) {
+          watchBtn.disabled = true;
+          watchBtn.textContent = `انتظر ${adRemainingSeconds}ث`;
+        } else if (lastHour >= CONFIG.MAX_ADS_PER_HOUR || last24h >= CONFIG.MAX_ADS_PER_DAY) {
+          watchBtn.disabled = true;
+          watchBtn.textContent = "حد الإعلانات";
+        } else {
+          watchBtn.disabled = false;
+          watchBtn.textContent = `+${CONFIG.AD_REWARD} إعلان`;
+        }
       }
 
       const dailyInfo = getNextDailyRewardInfo();
       const dailyBtn = document.getElementById("dailyBonusBtn");
-      if (dailyInfo.alreadyClaimedToday) {
-        dailyBtn.disabled = true;
-        dailyBtn.textContent = `تم استلام اليوم (${state.daily.streakDay}/7)`;
-      } else {
-        dailyBtn.disabled = false;
-        dailyBtn.textContent = `دخول يومي (+${dailyInfo.reward} نقطة)`;
+      if (dailyBtn) {
+        if (dailyInfo.alreadyClaimedToday) {
+          dailyBtn.disabled = true;
+          dailyBtn.textContent = `تم استلام اليوم (${state.daily.streakDay}/7)`;
+        } else {
+          dailyBtn.disabled = false;
+          dailyBtn.textContent = `دخول يومي (+${dailyInfo.reward} نقطة)`;
+        }
       }
 
-      document.getElementById("dailyCycleInfo").textContent =
-        `مكافأة الدخول اليومي: اليوم ${dailyInfo.dayNumber} من 7 بقيمة +${dailyInfo.reward} نقطة | المدعوون: ${state.invitedCount}`;
+      const dailyCycleEl = document.getElementById("dailyCycleInfo");
+      if (dailyCycleEl) {
+        dailyCycleEl.textContent =
+          `مكافأة الدخول اليومي: اليوم ${dailyInfo.dayNumber} من 7 بقيمة +${dailyInfo.reward} نقطة | المدعوون: ${state.invitedCount}`;
+      }
 
-      document.getElementById("statusBar").textContent =
-        `إعلانات الساعة: ${lastHour}/${CONFIG.MAX_ADS_PER_HOUR} • اليوم: ${last24h}/${CONFIG.MAX_ADS_PER_DAY}`;
+      const statusEl = document.getElementById("statusBar");
+      if (statusEl) {
+        statusEl.textContent =
+          `إعلانات الساعة: ${lastHour}/${CONFIG.MAX_ADS_PER_HOUR} • اليوم: ${last24h}/${CONFIG.MAX_ADS_PER_DAY}`;
+      }
     }
 
     function handleIncomingReferral() {
-      const params = new URLSearchParams(window.location.search);
-      const ref = (params.get("ref") || "").trim();
-      if (!ref || ref === state.refCode) return;
       try {
-        if (localStorage.getItem(REF_CLAIMED_KEY)) return;
-        localStorage.setItem(REF_CLAIMED_KEY, ref);
+        const params = new URLSearchParams(window.location.search || "");
+        const ref = (params.get("ref") || "").trim();
+        if (!ref || ref === state.refCode) return;
+        if (safeGetItem(REF_CLAIMED_KEY)) return;
+        safeSetItem(REF_CLAIMED_KEY, ref);
+        state.points += CONFIG.REFERRAL_REWARD;
+        state.invitedCount += 1;
+        saveState(state);
+        showToast(`تم تفعيل دعوة الصديق وحصلت على +${CONFIG.REFERRAL_REWARD} نقطة!`, "ok");
       } catch {}
-      state.points += CONFIG.REFERRAL_REWARD;
-      state.invitedCount += 1;
-      saveState(state);
-      showToast(`تم تفعيل دعوة الصديق وحصلت على +${CONFIG.REFERRAL_REWARD} نقطة!`, "ok");
     }
 
     function handleWatchAd() {
@@ -1032,16 +1075,18 @@
       }
       if (adRemainingSeconds > 0) return;
 
-      const adWin = window.open(SMART_LINK_URL, "_blank");
-      if (!adWin) {
-        const linkEl = document.createElement("a");
-        linkEl.href = SMART_LINK_URL;
-        linkEl.target = "_blank";
-        linkEl.rel = "noopener";
-        document.body.appendChild(linkEl);
-        linkEl.click();
-        linkEl.remove();
-      }
+      try {
+        const adWin = window.open(SMART_LINK_URL, "_blank", "noopener");
+        if (!adWin) {
+          const linkEl = document.createElement("a");
+          linkEl.href = SMART_LINK_URL;
+          linkEl.target = "_blank";
+          linkEl.rel = "noopener";
+          document.body.appendChild(linkEl);
+          linkEl.click();
+          linkEl.remove();
+        }
+      } catch {}
 
       adRemainingSeconds = CONFIG.AD_COOLDOWN_SECONDS;
       renderHUD();
@@ -1103,7 +1148,7 @@
       return Promise.resolve();
     }
 
-    async function handleShareResult() {
+    function handleShareResult() {
       const today = getTodayKey();
       if (state.lastShareDate === today) {
         showToast(`لقد حصلت على مكافأة المشاركة لليوم (+${CONFIG.SHARE_REWARD} نقطة).`, "err");
@@ -1113,37 +1158,45 @@
         ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأبراج`
         : "جرّب حاسبة الجُمّل والأبراج الآن!";
       const shareUrl = window.location.href && window.location.href !== "about:blank" ? window.location.href : "";
+      const fullShareText = `${textToShare} ${shareUrl}`.trim();
+
+      const finishReward = () => {
+        state.lastShareDate = today;
+        state.points += CONFIG.SHARE_REWARD;
+        saveState(state);
+        showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
+        renderHUD();
+      };
+
       try {
-        if (typeof navigator.share === "function") {
-          await navigator.share({
+        if (navigator.share && typeof navigator.share === "function") {
+          navigator.share({
             title: "حاسبة الجُمّل والأبراج",
             text: textToShare,
             ...(shareUrl ? { url: shareUrl } : {})
+          }).then(finishReward).catch((err) => {
+            if (err && err.name === "AbortError") {
+              showToast("لم تكتمل عملية المشاركة.", "err");
+              return;
+            }
+            copyTextFallback(fullShareText).then(finishReward);
           });
         } else {
-          await copyTextFallback(`${textToShare} ${shareUrl}`.trim());
+          copyTextFallback(fullShareText).then(finishReward);
         }
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          showToast("لم تكتمل عملية المشاركة.", "err");
-          return;
-        }
-        await copyTextFallback(`${textToShare} ${shareUrl}`.trim());
+      } catch {
+        copyTextFallback(fullShareText).then(finishReward);
       }
-      state.lastShareDate = today;
-      state.points += CONFIG.SHARE_REWARD;
-      saveState(state);
-      showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
-      renderHUD();
     }
 
-    async function handleCopyInvite() {
+    function handleCopyInvite() {
       const base = (window.location.origin && window.location.origin !== "null")
         ? `${window.location.origin}${window.location.pathname}`
         : (window.location.href || "index.html").split("?")[0];
       const inviteUrl = `${base}?ref=${encodeURIComponent(state.refCode)}`;
-      await copyTextFallback(inviteUrl);
-      showToast(`تم نسخ رابط الدعوة! ستحصل على +${CONFIG.REFERRAL_REWARD} نقطة لكل صديق جديد.`, "ok");
+      copyTextFallback(inviteUrl).then(() => {
+        showToast(`تم نسخ رابط الدعوة: ${inviteUrl} — ستحصل على +${CONFIG.REFERRAL_REWARD} نقطة لكل صديق جديد.`, "ok");
+      });
     }
 
     function spendTaskPoints() {
@@ -1158,7 +1211,7 @@
     }
 
     function calculateAbjad() {
-      const raw = document.getElementById("abjadInput").value || "";
+      const raw = document.getElementById("abjadInput")?.value || "";
       const letters = [];
       let total = 0;
       const elementCounts = { "ناري": 0, "ترابي": 0, "هوائي": 0, "مائي": 0 };
@@ -1249,9 +1302,9 @@
     }
 
     function calculateZodiac() {
-      const day = parseInt(document.getElementById("birthDaySelect").value, 10);
-      const month = parseInt(document.getElementById("birthMonthSelect").value, 10);
-      const year = parseInt(document.getElementById("birthYearSelect").value, 10);
+      const day = parseInt(document.getElementById("birthDaySelect")?.value, 10);
+      const month = parseInt(document.getElementById("birthMonthSelect")?.value, 10);
+      const year = parseInt(document.getElementById("birthYearSelect")?.value, 10);
 
       if (!day || !month || !year) {
         showToast("يرجى اختيار اليوم والشهر والسنة من القوائم المنسدلة.", "err");
