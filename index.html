@@ -941,6 +941,7 @@
         points: CONFIG.WELCOME_BONUS,
         refCode: generateRefCode(),
         invitedCount: 0,
+        lastReferralDate: "",
         lastResultSummary: "",
         lastShareDate: "",
         adTimestamps: [],
@@ -1053,10 +1054,16 @@
         }
       }
 
+      const today = getTodayKey();
       const shareBtn = document.getElementById("shareResultBtn");
       if (shareBtn) {
-        shareBtn.disabled = false;
-        shareBtn.textContent = `مشاركة النتيجة (+${CONFIG.SHARE_REWARD} نقطة)`;
+        if (state.lastShareDate === today) {
+          shareBtn.disabled = true;
+          shareBtn.textContent = "تمت مشاركة اليوم (+25)";
+        } else {
+          shareBtn.disabled = false;
+          shareBtn.textContent = `مشاركة النتيجة (+${CONFIG.SHARE_REWARD} نقطة)`;
+        }
       }
 
       const dailyCycleEl = document.getElementById("dailyCycleInfo");
@@ -1078,7 +1085,13 @@
         const ref = (params.get("ref") || "").trim();
         if (!ref || ref === state.refCode) return;
         if (safeGetItem(REF_CLAIMED_KEY)) return;
+        const today = getTodayKey();
+        if (state.lastReferralDate === today) {
+          showToast("تم احتساب مكافأة دعوة صديق لليوم بالفعل.", "err");
+          return;
+        }
         safeSetItem(REF_CLAIMED_KEY, ref);
+        state.lastReferralDate = today;
         state.points += CONFIG.REFERRAL_REWARD;
         state.invitedCount += 1;
         saveState(state);
@@ -1176,10 +1189,11 @@
       return Promise.resolve(ok);
     }
 
- function handleShareResult() {
+    function handleShareResult() {
       const today = getTodayKey();
       if (state.lastShareDate === today) {
         showToast(`لقد حصلت على مكافأة المشاركة لليوم (+${CONFIG.SHARE_REWARD} نقطة).`, "err");
+        renderHUD();
         return;
       }
 
@@ -1217,13 +1231,14 @@
         });
       }
     }
+
     function handleCopyInvite() {
       const base = (window.location.origin && window.location.origin !== "null")
         ? `${window.location.origin}${window.location.pathname}`
         : (window.location.href || "index.html").split("?")[0];
       const inviteUrl = `${base}?ref=${encodeURIComponent(state.refCode)}`;
       copyTextFallback(inviteUrl).then(() => {
-        showToast(`تم نسخ رابط الدعوة: ${inviteUrl} — ستحصل على +${CONFIG.REFERRAL_REWARD} نقطة لكل صديق جديد.`, "ok");
+        showToast(`تم نسخ رابط الدعوة: ${inviteUrl} — ستحصل على +${CONFIG.REFERRAL_REWARD} نقطة (مرة واحدة يومياً).`, "ok");
       });
     }
 
