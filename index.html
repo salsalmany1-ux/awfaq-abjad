@@ -1176,7 +1176,7 @@
       return Promise.resolve(ok);
     }
 
-    function handleShareResult() {
+   function handleShareResult() {
       const textToShare = state.lastResultSummary
         ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأبراج`
         : "جرّب حاسبة الجُمّل والأبراج الآن!";
@@ -1188,6 +1188,17 @@
         saveState(state);
         showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
         renderHUD();
+      };
+
+      const promptActualShareConfirmation = () => {
+        const userConfirmed = window.prompt(
+          "اكتب كلمة (تم) فقط بعد أن تشارك النتيجة فعلياً في تطبيق أو محادثة لإضافة +25 نقطة:"
+        );
+        if (userConfirmed && userConfirmed.trim() === "تم") {
+          awardSharePoints();
+        } else {
+          showToast("لم يتم تأكيد المشاركة الفعلية، لم تُضف نقاط.", "err");
+        }
       };
 
       try {
@@ -1205,36 +1216,25 @@
             }
             copyTextFallback(fullShareText).then((copied) => {
               if (!copied) {
-                showToast("تعذّر إتمام المشاركة، حاول مرة أخرى.", "err");
+                showToast("تعذّر نسخ النص للمشاركة، لم تُضف نقاط.", "err");
                 return;
               }
-              const confirmed = window.confirm("تم تجهيز النص للمشاركة. هل أتممت مشاركة النتيجة فعلياً لتأكيد إضافة +25 نقطة؟");
-              if (confirmed) {
-                awardSharePoints();
-              } else {
-                showToast("لم يتم تأكيد المشاركة الفعلية، لم تُضف نقاط.", "err");
-              }
+              promptActualShareConfirmation();
             });
           });
         } else {
           copyTextFallback(fullShareText).then((copied) => {
             if (!copied) {
-              showToast("تعذّر إتمام المشاركة، حاول مرة أخرى.", "err");
+              showToast("تعذّر نسخ النص للمشاركة، لم تُضف نقاط.", "err");
               return;
             }
-            const confirmed = window.confirm("تم نسخ نص النتيجة. هل أتممت مشاركة النتيجة فعلياً لتأكيد إضافة +25 نقطة؟");
-            if (confirmed) {
-              awardSharePoints();
-            } else {
-              showToast("لم يتم تأكيد المشاركة الفعلية، لم تُضف نقاط.", "err");
-            }
+            promptActualShareConfirmation();
           });
         }
       } catch {
         showToast("تعذّر فتح المشاركة، لم تُضف نقاط.", "err");
       }
     }
-
     function handleCopyInvite() {
       const base = (window.location.origin && window.location.origin !== "null")
         ? `${window.location.origin}${window.location.pathname}`
