@@ -493,6 +493,42 @@
         <div id="zodiacOutput"></div>
       </section>
 
+      <section class="card">
+        <div class="card-title">3. الطالع اليومي</div>
+        <div class="grid-3">
+          <div>
+            <label for="horoscopeZodiacSelect">البرج الفلكي (اختياري إذا حددت تاريخ الميلاد)</label>
+            <select id="horoscopeZodiacSelect"></select>
+          </div>
+          <div>
+            <label for="horoscopeDaySelect">يوم الميلاد</label>
+            <select id="horoscopeDaySelect"></select>
+          </div>
+          <div>
+            <label for="horoscopeMonthSelect">شهر الميلاد</label>
+            <select id="horoscopeMonthSelect">
+              <option value="">اختر الشهر</option>
+              <option value="1">1 - يناير / كانون الثاني</option>
+              <option value="2">2 - فبراير / شباط</option>
+              <option value="3">3 - مارس / آذار</option>
+              <option value="4">4 - أبريل / نيسان</option>
+              <option value="5">5 - مايو / أيار</option>
+              <option value="6">6 - يونيو / حزيران</option>
+              <option value="7">7 - يوليو / تموز</option>
+              <option value="8">8 - أغسطس / آب</option>
+              <option value="9">9 - سبتمبر / أيلول</option>
+              <option value="10">10 - أكتوبر / تشرين الأول</option>
+              <option value="11">11 - نوفمبر / تشرين الثاني</option>
+              <option value="12">12 - ديسمبر / كانون الأول</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="btn" id="calcDailyHoroscopeBtn" type="button" onclick="calculateDailyHoroscope()">استخراج الطالع اليومي (10 نقاط)</button>
+        </div>
+        <div id="dailyHoroscopeOutput"></div>
+      </section>
+
       <div class="banner-slot" data-ad-key="297dd0dec9845987bf6e7f08ee8f028e" data-ad-w="300" data-ad-h="250">
         <script>
           atOptions = {
@@ -900,6 +936,33 @@
       }
     };
 
+    const ELEMENT_DAILY_THEMES = {
+      "ناري": {
+        energy: "اندفاع وحضور نشط",
+        work: "مناسب للمبادرة وإنهاء المهام المؤجلة بجرأة مدروسة، مع تجنب التسرع في العقود أو الوعود.",
+        relations: "صراحة واضحة وحماس في الحوار، ويُفضّل ضبط نبرة الصوت عند النقاش.",
+        advice: "وجّه طاقتك نحو هدف واحد واضح ولا تشتت نفسك في أكثر من اتجاه."
+      },
+      "ترابي": {
+        energy: "ثبات وتركيز عملي",
+        work: "يوم جيد للترتيب والمراجعة المالية والإدارية وبناء خطوات مضمونة بعيداً عن المخاطرة العشوائية.",
+        relations: "هدوء واهتمام بالتفاصيل العملية التي تعزز الثقة والاطمئنان مع المقربين.",
+        advice: "لا تتردد في أخذ قسط كافٍ من الراحة لتجديد صفائك الذهني."
+      },
+      "هوائي": {
+        energy: "تواصل وأفكار متجددة",
+        work: "مناسب للعصف الذهني والاجتماعات وتبادل المعلومات، مع ضرورة توثيق القرارات المهمة.",
+        relations: "مرونة وسهولة في تقريب وجهات النظر وتصفية أي سوء تفاهم عابر.",
+        advice: "اختر فكرة واحدة قابلة للتنفيذ اليوم وحوّلها إلى خطوة فعلية."
+      },
+      "مائي": {
+        energy: "حدس وعمق وجداني",
+        work: "يعتمد نجاحك اليوم على قراءة ما وراء السطور والعمل بهدوء بعيداً عن الضجيج والضغط المباشر.",
+        relations: "تعاطف عالٍ وقدرة على احتواء الآخرين، مع الحفاظ على حدودك النفسية.",
+        advice: "ثق بحدسك ولكن لا تبالغ في تحميل نفسك أعباءً عاطفية ليست لك."
+      }
+    };
+
     const CHINESE_ANIMALS = [
       "الفأر", "الثور", "النمر", "الأرنب", "التنين", "الأفعى",
       "الحصان", "الماعز", "القرد", "الديك", "الكلب", "الخنزير"
@@ -910,6 +973,8 @@
     function populateBirthSelects() {
       const daySel = document.getElementById("birthDaySelect");
       const yearSel = document.getElementById("birthYearSelect");
+      const hZodiacSel = document.getElementById("horoscopeZodiacSelect");
+      const hDaySel = document.getElementById("horoscopeDaySelect");
 
       if (daySel) {
         daySel.innerHTML = `<option value="">اختر اليوم</option>`;
@@ -923,6 +988,20 @@
         yearSel.innerHTML = `<option value="">اختر السنة</option>`;
         for (let y = currentYear; y >= 1920; y--) {
           yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+        }
+      }
+
+      if (hZodiacSel) {
+        hZodiacSel.innerHTML = `<option value="">تحديد تلقائي من تاريخ الميلاد</option>`;
+        for (const z of ZODIAC_DB.astro) {
+          hZodiacSel.innerHTML += `<option value="${z.name}">${z.icon} ${z.name} (${z.element})</option>`;
+        }
+      }
+
+      if (hDaySel) {
+        hDaySel.innerHTML = `<option value="">اختر اليوم</option>`;
+        for (let d = 1; d <= 31; d++) {
+          hDaySel.innerHTML += `<option value="${d}">${d}</option>`;
         }
       }
     }
@@ -1416,6 +1495,69 @@
       showToast(`تم استخراج البرج وخصم ${CONFIG.TASK_COST} نقاط.`, "ok");
     }
 
+    function computeDailySeed(seedText) {
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash);
+    }
+
+    function calculateDailyHoroscope() {
+      const selectedZodiacName = document.getElementById("horoscopeZodiacSelect")?.value || "";
+      const hDay = parseInt(document.getElementById("horoscopeDaySelect")?.value, 10);
+      const hMonth = parseInt(document.getElementById("horoscopeMonthSelect")?.value, 10);
+
+      let astro = null;
+      if (selectedZodiacName) {
+        astro = ZODIAC_DB.astro.find((z) => z.name === selectedZodiacName) || null;
+      }
+
+      if (!astro) {
+        if (!hDay || !hMonth) {
+          showToast("اختر البرج الفلكي أو حدّد يوم وشهر الميلاد لاستخراج الطالع اليومي.", "err");
+          return;
+        }
+        astro = getAstroZodiac(hMonth, hDay);
+      }
+
+      if (!spendTaskPoints()) return;
+
+      const todayKey = getTodayKey();
+      const birthPart = hDay && hMonth ? `${hDay}-${hMonth}` : "no-bday";
+      const seed = computeDailySeed(`${todayKey}|${astro.name}|${birthPart}`);
+      const theme = ELEMENT_DAILY_THEMES[astro.element] || ELEMENT_DAILY_THEMES["ترابي"];
+      const dailyNum = (seed % 9) + 1;
+      const score = 70 + (seed % 26);
+
+      const birthNote = hDay && hMonth ? ` (تاريخ الميلاد: ${hDay}/${hMonth})` : "";
+      state.lastResultSummary = `طالع اليوم (${todayKey}) لبرج ${astro.name} ${astro.icon}${birthNote}: ${theme.energy} | رقم اليوم: ${dailyNum}`;
+      saveState(state);
+
+      document.getElementById("dailyHoroscopeOutput").innerHTML = `
+        <div class="result-box">
+          <div class="details-grid">
+            <div class="details-item">
+              <strong>طالع اليوم (${todayKey}) — ${astro.name} (${astro.icon})${birthNote}:</strong>
+              العنصر: <strong>${astro.element}</strong> • مؤشر الحيوية اليومية: <strong>${score}%</strong> • طاقة اليوم: <strong>${theme.energy}</strong> • رقم اليوم: <strong>${dailyNum}</strong> • حجر اليوم المقترح: <strong>${astro.stone}</strong>.
+            </div>
+            <div class="details-item">
+              <strong>العمل والقرارات:</strong> ${theme.work}
+            </div>
+            <div class="details-item">
+              <strong>العلاقات والتواصل:</strong> ${theme.relations}
+            </div>
+            <div class="details-item">
+              <strong>نصيحة اليوم:</strong> ${theme.advice}
+            </div>
+          </div>
+        </div>
+      `;
+
+      showToast(`تم استخراج الطالع اليومي وخصم ${CONFIG.TASK_COST} نقاط.`, "ok");
+    }
+
     function bindAllButtons() {
       const bindings = [
         ["watchAdBtn", handleWatchAd],
@@ -1423,7 +1565,8 @@
         ["shareResultBtn", handleShareResult],
         ["copyInviteBtn", handleCopyInvite],
         ["calcAbjadBtn", calculateAbjad],
-        ["calcZodiacBtn", calculateZodiac]
+        ["calcZodiacBtn", calculateZodiac],
+        ["calcDailyHoroscopeBtn", calculateDailyHoroscope]
       ];
       for (const [id, fn] of bindings) {
         const el = document.getElementById(id);
