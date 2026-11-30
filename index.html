@@ -620,6 +620,24 @@
       "ر": "مائي", "خ": "مائي", "غ": "مائي"
     };
 
+    const MASTER_NUMBERS = new Set([11, 22, 33]);
+
+    function reduceAbjadNumber(num) {
+      let current = Math.abs(parseInt(num, 10) || 0);
+      const steps = [current];
+      while (current > 9 && !MASTER_NUMBERS.has(current)) {
+        current = String(current)
+          .split("")
+          .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+        steps.push(current);
+      }
+      return {
+        value: current,
+        isMaster: MASTER_NUMBERS.has(current),
+        steps
+      };
+    }
+
     const ZODIAC_DB = {
       astro: [
         {
@@ -792,8 +810,9 @@
           pros: "الكرم والسخاء، صفاء النية والتسامح، الصدق، والقدرة على الاستمتاع بالحياة ببساطة",
           cons: "الثقة الزائدة بالآخرين أحياناً، والميل للتساهل أو التردد في قول لا",
           day: "الخميس", planet: "المشتري", stone: "الفيروز", favNum: "8"
-    }
+        }
       },
+
       monthly: {
         1: {
           label: "الجدي / الدلو", icon: "❄️",
@@ -1034,6 +1053,12 @@
         }
       }
 
+      const shareBtn = document.getElementById("shareResultBtn");
+      if (shareBtn) {
+        shareBtn.disabled = false;
+        shareBtn.textContent = `مشاركة النتيجة (+${CONFIG.SHARE_REWARD} نقطة)`;
+      }
+
       const dailyCycleEl = document.getElementById("dailyCycleInfo");
       if (dailyCycleEl) {
         dailyCycleEl.textContent =
@@ -1124,7 +1149,7 @@
 
     function copyTextFallback(text) {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        return navigator.clipboard.writeText(text).catch(() => {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => {
           const ta = document.createElement("textarea");
           ta.value = text;
           ta.setAttribute("readonly", "");
@@ -1132,8 +1157,10 @@
           ta.style.opacity = "0";
           document.body.appendChild(ta);
           ta.select();
-          try { document.execCommand("copy"); } catch {}
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch { ok = false; }
           ta.remove();
+          return ok;
         });
       }
       const ta = document.createElement("textarea");
@@ -1143,25 +1170,20 @@
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand("copy"); } catch {}
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
       ta.remove();
-      return Promise.resolve();
+      return Promise.resolve(ok);
     }
 
     function handleShareResult() {
-      const today = getTodayKey();
-      if (state.lastShareDate === today) {
-        showToast(`لقد حصلت على مكافأة المشاركة لليوم (+${CONFIG.SHARE_REWARD} نقطة).`, "err");
-        return;
-      }
       const textToShare = state.lastResultSummary
         ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأبراج`
         : "جرّب حاسبة الجُمّل والأبراج الآن!";
       const shareUrl = window.location.href && window.location.href !== "about:blank" ? window.location.href : "";
       const fullShareText = `${textToShare} ${shareUrl}`.trim();
 
-      const finishReward = () => {
-        state.lastShareDate = today;
+      const awardSharePoints = () => {
         state.points += CONFIG.SHARE_REWARD;
         saveState(state);
         showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
@@ -1174,18 +1196,42 @@
             title: "حاسبة الجُمّل والأبراج",
             text: textToShare,
             ...(shareUrl ? { url: shareUrl } : {})
-          }).then(finishReward).catch((err) => {
+          }).then(() => {
+            awardSharePoints();
+          }).catch((err) => {
             if (err && err.name === "AbortError") {
-              showToast("لم تكتمل عملية المشاركة.", "err");
+              showToast("لم تكتمل المشاركة الفعلية، لذلك لم تُضف نقاط.", "err");
               return;
             }
-            copyTextFallback(fullShareText).then(finishReward);
+            copyTextFallback(fullShareText).then((copied) => {
+              if (!copied) {
+                showToast("تعذّر إتمام المشاركة، حاول مرة أخرى.", "err");
+                return;
+              }
+              const confirmed = window.confirm("تم تجهيز النص للمشاركة. هل أتممت مشاركة النتيجة فعلياً لتأكيد إضافة +25 نقطة؟");
+              if (confirmed) {
+                awardSharePoints();
+              } else {
+                showToast("لم يتم تأكيد المشاركة الفعلية، لم تُضف نقاط.", "err");
+              }
+            });
           });
         } else {
-          copyTextFallback(fullShareText).then(finishReward);
+          copyTextFallback(fullShareText).then((copied) => {
+            if (!copied) {
+              showToast("تعذّر إتمام المشاركة، حاول مرة أخرى.", "err");
+              return;
+            }
+            const confirmed = window.confirm("تم نسخ نص النتيجة. هل أتممت مشاركة النتيجة فعلياً لتأكيد إضافة +25 نقطة؟");
+            if (confirmed) {
+              awardSharePoints();
+            } else {
+              showToast("لم يتم تأكيد المشاركة الفعلية، لم تُضف نقاط.", "err");
+            }
+          });
         }
       } catch {
-        copyTextFallback(fullShareText).then(finishReward);
+        showToast("تعذّر فتح المشاركة، لم تُضف نقاط.", "err");
       }
     }
 
@@ -1233,20 +1279,22 @@
       if (!spendTaskPoints()) return;
 
       const count = letters.length;
+      const reduced = reduceAbjadNumber(total);
       const pct = (k) => Math.round((elementCounts[k] / count) * 100);
       const firePct = pct("ناري");
       const earthPct = pct("ترابي");
       const airPct = pct("هوائي");
       const waterPct = pct("مائي");
 
-      state.lastResultSummary = `حساب الجُمّل لـ "${raw.trim()}" = ${total} (عدد الحروف: ${count})`;
+      const reducedLabel = reduced.isMaster ? `${reduced.value} (رقم مميز)` : `${reduced.value}`;
+      state.lastResultSummary = `حساب الجُمّل لـ "${raw.trim()}" = ${total} | المبسط: ${reducedLabel} (عدد الحروف: ${count})`;
       saveState(state);
 
       document.getElementById("abjadOutput").innerHTML = `
         <div class="result-box">
           <div>المجموع الأبجدي (حساب الجُمّل):</div>
           <div style="font-size:1.7rem;font-weight:800;color:var(--accent-2);">${total}</div>
-          <div class="muted-note">عدد الحروف المحتسبة: ${count}</div>
+          <div class="muted-note">الحساب المبسط: <strong>${reducedLabel}</strong> ${reduced.steps.length > 1 ? `(${reduced.steps.join(" ← ")})` : ""} • عدد الحروف المحتسبة: ${count}</div>
 
           <div class="bars">
             <div class="bar-row">
