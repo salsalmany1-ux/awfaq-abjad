@@ -1176,63 +1176,38 @@
       return Promise.resolve(ok);
     }
 
-   function handleShareResult() {
+  function handleShareResult() {
       const textToShare = state.lastResultSummary
         ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأبراج`
         : "جرّب حاسبة الجُمّل والأبراج الآن!";
       const shareUrl = window.location.href && window.location.href !== "about:blank" ? window.location.href : "";
       const fullShareText = `${textToShare} ${shareUrl}`.trim();
 
-      const awardSharePoints = () => {
-        state.points += CONFIG.SHARE_REWARD;
-        saveState(state);
-        showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
-        renderHUD();
-      };
-
-      const promptActualShareConfirmation = () => {
-        const userConfirmed = window.prompt(
-          "اكتب كلمة (تم) فقط بعد أن تشارك النتيجة فعلياً في تطبيق أو محادثة لإضافة +25 نقطة:"
-        );
-        if (userConfirmed && userConfirmed.trim() === "تم") {
-          awardSharePoints();
-        } else {
-          showToast("لم يتم تأكيد المشاركة الفعلية، لم تُضف نقاط.", "err");
-        }
-      };
-
-      try {
-        if (navigator.share && typeof navigator.share === "function") {
-          navigator.share({
-            title: "حاسبة الجُمّل والأبراج",
-            text: textToShare,
-            ...(shareUrl ? { url: shareUrl } : {})
-          }).then(() => {
-            awardSharePoints();
-          }).catch((err) => {
+      if (navigator.share && typeof navigator.share === "function") {
+        navigator.share({
+          title: "حاسبة الجُمّل والأبراج",
+          text: textToShare,
+          ...(shareUrl ? { url: shareUrl } : {})
+        })
+          .then(() => {
+            state.points += CONFIG.SHARE_REWARD;
+            saveState(state);
+            showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
+            renderHUD();
+          })
+          .catch((err) => {
             if (err && err.name === "AbortError") {
-              showToast("لم تكتمل المشاركة الفعلية، لذلك لم تُضف نقاط.", "err");
+              showToast("لم تكتمل المشاركة، لم تُضف نقاط.", "err");
               return;
             }
-            copyTextFallback(fullShareText).then((copied) => {
-              if (!copied) {
-                showToast("تعذّر نسخ النص للمشاركة، لم تُضف نقاط.", "err");
-                return;
-              }
-              promptActualShareConfirmation();
+            copyTextFallback(fullShareText).then(() => {
+              showToast("تم نسخ النص للمشاركة (النقاط تُضاف فقط عند إتمام المشاركة عبر نافذة المشاركة).", "err");
             });
           });
-        } else {
-          copyTextFallback(fullShareText).then((copied) => {
-            if (!copied) {
-              showToast("تعذّر نسخ النص للمشاركة، لم تُضف نقاط.", "err");
-              return;
-            }
-            promptActualShareConfirmation();
-          });
-        }
-      } catch {
-        showToast("تعذّر فتح المشاركة، لم تُضف نقاط.", "err");
+      } else {
+        copyTextFallback(fullShareText).then(() => {
+          showToast("تم نسخ النص للمشاركة (النقاط تُضاف فقط عند إتمام المشاركة عبر نافذة المشاركة).", "err");
+        });
       }
     }
     function handleCopyInvite() {
