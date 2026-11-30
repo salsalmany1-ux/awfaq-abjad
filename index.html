@@ -1176,7 +1176,13 @@
       return Promise.resolve(ok);
     }
 
-  function handleShareResult() {
+ function handleShareResult() {
+      const today = getTodayKey();
+      if (state.lastShareDate === today) {
+        showToast(`لقد حصلت على مكافأة المشاركة لليوم (+${CONFIG.SHARE_REWARD} نقطة).`, "err");
+        return;
+      }
+
       const textToShare = state.lastResultSummary
         ? `${state.lastResultSummary} — عبر حاسبة الجُمّل والأبراج`
         : "جرّب حاسبة الجُمّل والأبراج الآن!";
@@ -1190,6 +1196,7 @@
           ...(shareUrl ? { url: shareUrl } : {})
         })
           .then(() => {
+            state.lastShareDate = today;
             state.points += CONFIG.SHARE_REWARD;
             saveState(state);
             showToast(`تمت المشاركة وحصلت على +${CONFIG.SHARE_REWARD} نقطة!`, "ok");
